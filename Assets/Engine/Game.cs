@@ -26,7 +26,7 @@ public class Game : GameWindow
         if (!EditorMenu.Focused)
             return;
 
-        TrySend(Mathf.IntsToString((int)CommandType.KeyDown, (int)key));
+        TrySend(new CommandBuilder(CommandType.KeyDown, (int)key));
     }
 
     public override void OnKeyUp(IKeyboard keyboard, Silk.NET.Input.Key key, int scanCode)
@@ -34,7 +34,7 @@ public class Game : GameWindow
         if (!EditorMenu.Focused)
             return;
 
-        TrySend(Mathf.IntsToString((int)CommandType.KeyUp, (int)key));
+        TrySend(new CommandBuilder(CommandType.KeyUp, (int)key));
     }
     
     public override void OnMouseMove(IMouse mouse, Vector2 position)
@@ -42,7 +42,7 @@ public class Game : GameWindow
         if (!EditorMenu.Focused)
             return;
 
-        TrySend(Mathf.IntsToString((int)CommandType.MouseMove, (int)position.X - EditorMenu.GameOffsetX, (int)position.Y - EditorMenu.GameOffsetY));
+        TrySend(new CommandBuilder(CommandType.MouseMove, 0).Append((int)position.X - EditorMenu.GameOffsetX, (int)position.Y - EditorMenu.GameOffsetY));
     }
     
     public override void OnMouseDown(IMouse mouse, Silk.NET.Input.MouseButton button)
@@ -50,7 +50,7 @@ public class Game : GameWindow
         if (!EditorMenu.Focused)
             return;
 
-        TrySend(Mathf.IntsToString((int)CommandType.MouseDown, (int)button));
+        TrySend(new CommandBuilder(CommandType.MouseDown, 0).Append((int)button));
     }
     
     public override void OnMouseUp(IMouse mouse, Silk.NET.Input.MouseButton button)
@@ -58,7 +58,7 @@ public class Game : GameWindow
         if (!EditorMenu.Focused)
             return;
 
-        TrySend(Mathf.IntsToString((int)CommandType.MouseUp, (int)button));
+        TrySend(new CommandBuilder(CommandType.MouseUp, 0).Append((int)button));
     }
     
     public override void OnScroll(IMouse mouse, ScrollWheel scroll)
@@ -66,16 +66,23 @@ public class Game : GameWindow
         if (!EditorMenu.Focused)
             return;
 
-        TrySend(Mathf.IntsToString((int)CommandType.MouseWheel, (int)scroll.X, (int)scroll.Y));
+        TrySend(new CommandBuilder(CommandType.MouseWheel, 0).Append((int)scroll.X, (int)scroll.Y));
     }
     
 
     public override void OnLoad()
     {
         FrameIndex = new SharedAtomicInt("engine_frame", true);
+        FrameConsumedIndex = new SharedAtomicInt("engine_consumed_frame", true);
         EngineLoadingProgress = new SharedAtomicFloat("engine_loading", true);
 
         Scene.LoadScene("Editor");
+
+        Engine.CommandHelper.Add(CommandType.EngineFps, msg =>
+        {
+            int fps = msg.GetInt(0);
+            EditorMenu.EngineFps = fps;
+        });
         
         Engine.CommandHelper.Add(CommandType.SetCursor, msg =>
         {
@@ -90,12 +97,16 @@ public class Game : GameWindow
 
             using var fdReceiver = new FdReceiver("/tmp/vk_share.sock");
             var fds = fdReceiver.Receive();
-            int imageCount = GFX.MAX_FRAMES_IN_FLIGHT;
-            if (fds.Count != imageCount && fds.Count != imageCount * 3)
-                throw new InvalidDataException($"Expected {imageCount} image FDs and optionally {imageCount * 2} semaphore FDs, got {fds.Count}.");
+            int imageCount = GFX.SHARED_IMAGE_COUNT;
+            if (fds.Count != imageCount * 3)
+                throw new InvalidDataException($"Expected {imageCount} image FDs and {imageCount * 2} semaphore FDs, got {fds.Count}.");
 
-            if (fds.Count == imageCount * 3)
-                GFX.ImportSharedImageSemaphores(fds.Skip(imageCount).ToArray(), imageCount);
+            if (msg.Content.Length < 16)
+                throw new InvalidDataException("Resize message is missing shared-image generation metadata.");
+
+            uint baseFrameSerial = unchecked((uint)msg.GetInt(2));
+            uint generation = unchecked((uint)msg.GetInt(3));
+            GFX.ImportSharedImageSemaphores(fds.Skip(imageCount).ToArray(), imageCount, baseFrameSerial, generation);
 
             Console.WriteLine("resizing: " + width + " " + height);
 
@@ -117,7 +128,8 @@ public class Game : GameWindow
 
         Engine.CommandHelper.Add(CommandType.Loaded, msg =>
         {
-            Send(CommandHelper.Create(CommandType.Resize, EditorMenu.GameWidth, EditorMenu.GameHeight));
+            Send(new CommandBuilder(CommandType.Resize, 0).Append(EditorMenu.GameWidth, EditorMenu.GameHeight));
+            EditorMenu.Instance.ShowScreen();
         });
 
         Engine.CommandHelper.Add(CommandType.SceneHierarchy, msg =>
@@ -139,11 +151,26 @@ public class Game : GameWindow
         {
             EditorMenu.Instance.GenerateSearch(msg.Content);
         });
+
+        Engine.CommandHelper.Add(CommandType.ComponentFieldInfo, msg => 
+        {
+            Console.WriteLine(msg.Content);
+            var field = JsonHelper.Parse<FieldJson>(msg.Content);
+            if (field == null)
+                return;
+
+            var col = field.GenerateField();
+            JsonValue.CurrentCol?.AddElement(col);
+
+            EditorMenu.Instance.ComponentsScroll.QueueAlign();
+            EditorMenu.Instance.ComponentsScroll.QueueUpdateTransformation();
+            EditorMenu.Instance.ComponentsScroll.QueueUpdateScaling();
+        });
     }
 
     public override void OnResize(int width, int height)
     {
-        TrySend(Mathf.IntsToString((int)CommandType.Resize, EditorMenu.GameWidth, EditorMenu.GameHeight));
+        TrySend(new CommandBuilder(CommandType.Resize, 0).Append(EditorMenu.GameWidth, EditorMenu.GameHeight));
     }
 
     public override void OnUpdate(double delta)

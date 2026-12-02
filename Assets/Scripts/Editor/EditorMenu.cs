@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using Newtonsoft.Json;
 using PBG.Compilation;
 using PBG.Core;
@@ -6,24 +7,39 @@ using PBG.Graphics;
 using PBG.Helper;
 using PBG.MathLibrary;
 using PBG.Pipes;
+using PBG.Rendering;
 using PBG.UI;
 
 namespace PBG.Editor;
 
 public class EditorMenu : ScriptingNode
 {
+    public const int CONSOLE_LINE_COUNT = 1000;
+
     public static EditorMenu Instance = null!;
+    public static int? EngineFps = null;
+
     public UIController _controller = null!;
     public bool Run = false;
     public Descriptor[] Descriptors = [];
     public Texture[] EngineTextures = [];
 
     private UIElementBase _ui;
+    private UIText _engineFpsText;
     private UICol _engineTexture;
+    private UIImg _logo;
+    private UIVCol _overlayMessage;
     private UIText _engineLoading;
     private UIField _searchField;
     private UIText _searchCount;
     private UIVCol _searchCol;
+    private UIVScroll _engineMessagesScroll;
+
+    private bool _isLogoAnimationPlaying = false;
+    private float _logoAnimationTime = 0f;
+
+
+    private float? _noticeTime = null;
 
     private bool _search = false;
     private float _searchTime = 0;
@@ -45,6 +61,42 @@ public class EditorMenu : ScriptingNode
 
     public static float Saturation = 1f;
 
+    private List<EngineMessage> _engineMessages = [];
+
+    private ConcurrentQueue<EngineMessage> _addMessages = [];
+    private float _time = 0;
+
+    private int _consoleHeight = 260;
+
+    public struct EngineMessage
+    {
+        private static Color _messageColor = new("#FFFFFF");
+        private static Color _warningColor = new("#ffec45");
+        private static Color _errorColor = new("#ff4545");
+        private static Color _informationColor = new("#55A6FF");
+
+        public EngineMessageType Type;
+        public string Message;
+
+        public (Color color, int iconIndex, string text) GetMessageData() => _messageTypeData[Type];
+
+        static readonly Dictionary<EngineMessageType, (Color color, int iconIndex, string text)> _messageTypeData = new()
+        {
+            { EngineMessageType.Output,  (_messageColor,     51, "Output") },
+            { EngineMessageType.Warning, (_warningColor,     52, "Warning") },
+            { EngineMessageType.Error,   (_errorColor,       53, "Error") },
+            { EngineMessageType.Info,    (_informationColor, 54, "Info") },
+        };
+    }
+
+    public enum EngineMessageType
+    {
+        Output,
+        Warning,
+        Error,
+        Info
+    }
+
     public EditorMenu()
     {
         Instance = this;
@@ -57,7 +109,57 @@ public class EditorMenu : ScriptingNode
 
         _ui = GetUI();
         _controller.AddElement(_ui);
+
+        _overlayMessage.Animation = new();
+
+        _overlayMessage.Animation.SetTranslation((0, 100));
+        _overlayMessage.Animation.SetTranslationDuration(1);
+        _overlayMessage.Animation.SetTranslationEase(EaseEffect.GetEaseEffect(Rendering.EasingType.EaseInOut));
+
+        ProcessManager.OnProcessOutput += AddOutput;
     } 
+
+    private void AddOutput(string message)
+    {
+        EngineMessageType type = EngineMessageType.Output;
+        if (message.Contains("error", StringComparison.OrdinalIgnoreCase))
+            type = EngineMessageType.Error;
+        else if (message.Contains("warning", StringComparison.OrdinalIgnoreCase))
+            type = EngineMessageType.Warning;
+        else if (message.Contains("info", StringComparison.OrdinalIgnoreCase))
+            type = EngineMessageType.Info;
+
+        EngineMessage engineMessage = new()
+        {
+            Type = type,
+            Message = message
+        };
+        
+        AddMessage(engineMessage);
+    }
+
+    private void AddError(string message) 
+    {
+        EngineMessage engineMessage = new()
+        {
+            Type = EngineMessageType.Error,
+            Message = message
+        };
+
+        AddMessage(engineMessage);
+    }
+
+    private void AddMessage(EngineMessage message)
+    {
+        if (_engineMessages.Count > 100)
+        {
+            _engineMessages.RemoveAt(0);
+        }
+
+        _engineMessages.Add(message);
+        _addMessages.Enqueue(message);
+    }
+
 
     void Update()
     {
@@ -75,12 +177,67 @@ public class EditorMenu : ScriptingNode
         if (_search && GameTime.TotalTime > _searchTime + 0.3f)
         {
             _search = false;
-            GameWindow.Send(CommandType.SearchClass, _searchField.GetTrimmedText());
+            GameWindow.Send(new CommandBuilder(CommandType.SearchClass, 0).Append(_searchField.GetTrimmedText()));
         }
 
         if (Input.IsMousePressed(MouseButton.Left) && GameWindow.GetCursorState() == CursorMode.Normal && !_setFocused)
         {
             Focused = false;
+        }
+
+        if (GameTime.TotalTime > _time + 0.25f)
+        {
+            bool update = _addMessages.Count > 0;
+            while (_addMessages.TryDequeue(out var message))
+            {
+                if (_engineMessagesScroll.ChildElements.Count >= CONSOLE_LINE_COUNT)
+                {
+                    _engineMessagesScroll.ChildElements[0].Delete();
+                }
+
+                (Color hex, int icon, string typeS) = message.GetMessageData();
+
+                var element = new UICol(w_full, grow_children, blank_full, min_h_[40])[
+                    LightHsep,
+                    new UIText("index", "999", middle_left, top_[7], right_[2], fs_[0.9f], top_right),
+                    new UIImg(w_[30], h_[30], top_[5], left_[5], icon_[icon], rgba_v4_[hex]),
+                    new UIText("type", typeS, fs_[1.1f], left_[40], top_[7], mc_[7]),
+                    new UIText("text", message.Message, text_fit_parent, top_[24], left_[40], padding_bottom_[5]),
+                    BlackHsep.Style(bottom_left)
+                ];
+
+                _engineMessagesScroll.AddElement(element);
+            }
+            
+
+            if (update)
+            {
+                for (int i = 0; i < _engineMessagesScroll.ChildElements.Count; i++)
+                {
+                    _engineMessagesScroll.ChildElements[i].GetElement<UIText>()?.UpdateText(i);
+                }
+                
+                if (_engineMessagesScroll.IsAtMaxScrollPosition)
+                    _engineMessagesScroll.QueueScrollTopTop();
+            }
+        }
+
+        if (EngineFps != null)
+        {
+            _engineFpsText.UpdateText(EngineFps);
+            EngineFps = null;
+        }
+
+        if (_isLogoAnimationPlaying && _logo.Animation?.AnimationRotationData?.AnimationData == null)
+        {
+            _logo.AnimationRotation = 0;
+            _logo.AnimationEnter();
+        }
+
+        if (_noticeTime != null && GameTime.TotalTime >= _noticeTime)
+        {
+            _overlayMessage?.AnimationExit();
+            _noticeTime = null;
         }
 
         _setFocused = false;
@@ -106,7 +263,8 @@ public class EditorMenu : ScriptingNode
 
     void Render()
     {
-        if (!Run)
+        
+        if (!GFX.IsSharedImageGenerationCurrent)
             return;
 
         uint frameSerial = unchecked((uint)Game.FrameIndex.Value);
@@ -116,6 +274,9 @@ public class EditorMenu : ScriptingNode
         int frameIndex = (int)((frameSerial - 1) % (uint)Descriptors.Length);
         GFX.RequestSharedImageFrame(frameSerial);
 
+        if (!Run)
+            return;
+
         UIController.BindFramebuffer();
 
         ImageShader.Shader.Bind();
@@ -124,7 +285,7 @@ public class EditorMenu : ScriptingNode
 
         descriptor.Bind();
 
-        descriptor.UniformMatrix4(ImageShader.Model, Matrix4.CreateTranslation((_engineTexture.Origin.X, _engineTexture.Origin.Y, 0.1f)));
+        descriptor.UniformMatrix4(ImageShader.Model, Matrix4.CreateTranslation((_engineTexture.Origin.X, _engineTexture.Origin.Y, _engineTexture.LocalTransform.Z + 0.0001f)));
         descriptor.UniformMatrix4(ImageShader.Projection, _controller.GetProjection());
         descriptor.Uniform2(ImageShader.Size, _engineTexture.Size);
         descriptor.Uniform1(ImageShader.Saturation, Saturation);
@@ -179,21 +340,39 @@ public class EditorMenu : ScriptingNode
     private UIElementBase _reload;
     private UIText _fps;
 
+    public void ShowScreen()
+    {
+        Saturation = 1f; 
+
+        Run = true;
+    }
+
     private void OnStart()
     {
         _start?.SetVisible(false);
         _reload?.SetVisible(true);
         _stop?.SetVisible(true);
         _nav?.ApplyChanges(UIChange.Scale);
+        
+        _logo.AnimationEnter();
+        _isLogoAnimationPlaying = true;
+        _logoAnimationTime = GameTime.TotalTime;
 
         ProcessManager.Reload(); 
-        Saturation = 1f; 
+
+        Run = false;
     }
 
     private void OnReload()
     {
+        _overlayMessage?.SetVisible(false);
+
+        _isLogoAnimationPlaying = true;
+
         ProcessManager.Reload(); 
-        Saturation = 1f; 
+        Saturation = 0.3f;
+
+        Run = false;
     }
 
     private void OnStop()
@@ -203,8 +382,15 @@ public class EditorMenu : ScriptingNode
         _stop?.SetVisible(false);
         _nav?.ApplyChanges(UIChange.Scale);
 
+        _overlayMessage?.AnimationEnter();
+        _noticeTime = GameTime.TotalTime + 2;
+
+        _isLogoAnimationPlaying = false;
+
         ProcessManager.Stop(); 
-        Saturation = 0.5f; 
+        Saturation = 0.3f; 
+
+        Run = false;
     }
 
     UIElementBase GetUI() =>
@@ -241,9 +427,53 @@ public class EditorMenu : ScriptingNode
                     new UIVScroll(mask_children, h_full_minus_[62], w_full, border_[2, 2, 2, 2]).Out(out HierarchyScroll)
                 ],
                 BlackVsep,
-                new UICol(w_full_minus_[480], h_full_minus_[290], blank_full_g_[10]).Out(out _engineTexture).OnClick(_ => { Focused = true; _setFocused = true; })[
-                    new UIImg(middle_center, icon_[31], gray_[20], w_[100], h_[100])
-                    //new UIText("Progress: 0%", mc_[14], middle_center).Out(out _engineLoading)
+                new UIVCol(w_full_minus_[480], h_full)[
+                    new UICol(mask_children, w_full, h_full_minus_[(int)_consoleHeight + 30], blank_full_g_[10]).Out(out _engineTexture).OnClick(_ => { Focused = true; _setFocused = true; })[
+                        new UICol(top_[5], blank_full_g_[30], depth_[20], left_[5], border_[5, 5, 5, 5], alpha_[30], grow_children)[
+                            new UIText("", mc_[5]). Out(out _engineFpsText)
+                        ],
+                        new UIImg("logo", middle_center, icon_[31], gray_[20], w_[100], h_[100]).Out(out _logo),
+                        new Run(() =>
+                        {
+                            _logo.Animation = new();
+                            _logo.Animation.SetRotation(360f);
+                            _logo.Animation.SetRotationEaseIn(EaseEffect.GetEaseEffect(Rendering.EasingType.EaseInOut));
+                            _logo.Animation.SetRotationDurationIn(1);
+                            _logo.Animation.SetRotationDurationOut(0);
+                        }),
+                        new UIVCol(top_center, depth_[20], bottom_[100],  blank_full_g_[30], w_[300], h_[100]).Out(out _overlayMessage)[
+                            LightHsep,
+                            new UICol(w_full, h_[30], blank_full_g_[HeaderGray])[
+                                new UIText("EDITOR NOTICE", middle_center)
+                            ],
+                            BlackHsep,
+                            new UICol(w_full, h_[68])[
+                                new UIText("The engine is currently stopped", top_[5], left_[5], text_fit_parent)
+                            ]
+                        ]
+                    ],
+                    new UICol(w_full, h_[(int)_consoleHeight])[
+                        new UIImg(w_full, h_[10], blank_full_g_[50], alpha_[0], hover_color_[(0, 0, 0, 0), (0.5f, 0.5f, 0.5f, 0.5f)], hover_color_duration_[0.1f]).OnHold(img => {
+                            
+                            if (img.ParentElement == null || _engineTexture == null || !Input.MouseMoved)
+                                return;
+
+                            var parent = img.ParentElement;
+
+                            _consoleHeight -= (int)Input.MouseDelta.Y;
+
+                            _engineTexture.Style(h_full_minus_[_consoleHeight + 30]);
+                            parent.Style(h_[_consoleHeight]);
+
+                            parent.ParentElement?.QueueAlign();
+                            parent.ParentElement?.QueueUpdateTransformation();
+                            parent.ParentElement?.QueueUpdateScaling();
+                        }).OnRelease(_ =>
+                        {
+                            GameWindow.Send(new CommandBuilder(CommandType.Resize, 0).Append(GameWidth, GameHeight));
+                        }),
+                        new UIVScroll(w_full, h_full, scroll_speed_[100], mask_children).Out(out _engineMessagesScroll)
+                    ]
                 ],
                 BlackVsep,
                 new UIVCol(w_[239], h_full)[
@@ -308,6 +538,8 @@ public class EditorMenu : ScriptingNode
 
     public void GenerateComponents(string json)
     {
+        Console.WriteLine(json);
+
         JsonComponentsGraph? graph = JsonHelper.Parse<JsonComponentsGraph>(json);
         
         ComponentsScroll.DeleteChildren();

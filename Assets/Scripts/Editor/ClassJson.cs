@@ -28,7 +28,7 @@ public class ClassInfosJson
         if (Properties != null)
             foreach (var property in Properties)
             {
-                var sub = property.GenerateField(value => property.SetValue(null, Name, value));
+                var sub = property.GenerateField(Name, value => property.SetValue(null, Name, value));
                 
                 if (sub != null)
                 {
@@ -41,7 +41,7 @@ public class ClassInfosJson
         if (Fields != null)
             foreach (var field in Fields)
             {
-                var sub = field.GenerateField(value => field.SetValue(null, Name, value));
+                var sub = field.GenerateField(Name, value => field.SetValue(null, Name, value));
                 
                 if (sub != null)
                 {

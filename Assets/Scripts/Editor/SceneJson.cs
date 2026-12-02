@@ -68,6 +68,6 @@ public class SceneNode
 
         EditorMenu.CurrentNodePath = path;
 
-        GameWindow.Send(CommandType.NodeComponents, path);
+        GameWindow.Send(new CommandBuilder(CommandType.NodeComponents, 1).Append(path));
     }
 }
