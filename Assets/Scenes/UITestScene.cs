@@ -1,6 +1,6 @@
 using PBG.Nodes;
 using PBG.Core;
-using PBG.UI;
+using PBG.NewUI;
 
 public class UITestScene : Scene
 {
@@ -9,7 +9,7 @@ public class UITestScene : Scene
     public override void Load()
     {
         var uiTest = new UITest();
-        var controller = new UIController("UI Test");
+        var controller = new UIController();
 
         var mainNode = NewInternalNode("Root");
 

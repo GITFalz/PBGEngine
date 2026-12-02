@@ -3,6 +3,8 @@ using PBG.Data;
 using PBG.MathLibrary;
 using PBG.UI;
 
+using static PBG.UI.Styles;
+
 namespace PBG.Nodes;
 
 [InternalSystemInit(InitPriority.Data)]

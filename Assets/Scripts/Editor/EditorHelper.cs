@@ -1,9 +1,11 @@
 using System.Reflection;
 using PBG.Core;
+using PBG.NewUI;
+using PBG.Serialization;
 
 namespace PBG.Editor;
 
-public static class EditorHelper
+public static partial class EditorHelper
 {
     public static string GetSceneJson()
     {
@@ -22,36 +24,70 @@ public static class EditorHelper
         json.SerializeList(node.Children, "nodes", GetNodeJson);
     }
 
+    private static void SerializeClass(JsonHelper json, object? instance, Type type)
+    {
+        if (instance == null)
+        {
+            json.Serialize("value", null);
+            return;
+        }
+
+        json.Serialize("name", type.FullName);
+        json.SerializeList(type.GetProperties(), "properties", (json, f) =>
+        {
+            json.Serialize("name", f.Name);
+            json.Serialize("type", f.PropertyType.FullName);
+
+            object? value = f.GetValue(instance);
+
+            //SerializeValue(json, value, f.PropertyType);
+        });
+        json.SerializeList(type.GetFields(), "fields", (json, f) =>
+        {
+            json.Serialize("name", f.Name);
+            json.Serialize("type", f.FieldType.FullName);
+
+            object? value = f.GetValue(instance);
+
+            //SerializeValue(json, value, f.FieldType);
+        });
+        json.SerializeList(type.GetMethods(), "methods", (json, m) =>
+        {
+            var parameters = m.GetParameters();
+
+            json.Serialize("name", m.Name);
+            json.Serialize("count", parameters.Length);
+        });
+    }
+
+
+
     public static string GetNodeComponentsJson(string path)
     {
         Console.WriteLine("path: " + path);
         if (!Scene.CurrentScene.GetNode(path, out var node))
             return "";
 
+        bool isRestricted = node.GetType().GetCustomAttribute<RestrictedAttribute>() != null;
+
         JsonHelper json = new();
         json.SerializeList(node.Components, "components", (json, c) =>
         {
             var type = c.GetType();
-            var fields = type.GetFields();
+
+            var properties = GetTypeProperties(type, isRestricted);
+            var fields = GetTypeFields(type, isRestricted);
+            var methods = GetTypeMethods(type, isRestricted);
 
             json.Serialize("name", type.FullName);
-            json.SerializeList(type.GetProperties(), "properties", (json, f) =>
+            json.SerializeList(properties, "properties", (json, f) =>
             {
                 json.Serialize("name", f.Name);
                 json.Serialize("type", f.PropertyType.FullName);
 
                 object? value = f.GetValue(c);
 
-                if (JsonHelper.TrySerializeSimpleValue(json, value, f.PropertyType))
-                {
-                }
-                else
-                {
-                    json.Serialize("expandable", true);
-
-                    if (value is System.Collections.ICollection col)
-                        json.Serialize("count", col.Count);
-                }
+                SerializeValue(json, value, f.PropertyType);
             });
             json.SerializeList(fields, "fields", (json, f) =>
             {
@@ -60,16 +96,14 @@ public static class EditorHelper
 
                 object? value = f.GetValue(c);
 
-                if (JsonHelper.TrySerializeSimpleValue(json, value, f.FieldType))
-                {
-                }
-                else
-                {
-                    json.Serialize("expandable", true);
+                SerializeValue(json, value, f.FieldType);
+            });
+            json.SerializeList(methods, "methods", (json, m) =>
+            {
+                var parameters = m.GetParameters();
 
-                    if (value is System.Collections.ICollection col)
-                        json.Serialize("count", col.Count);
-                }
+                json.Serialize("name", m.Name);
+                json.Serialize("count", parameters.Length);
             });
         });
 
@@ -96,8 +130,12 @@ public static class EditorHelper
             return "";
 
         JsonHelper json = new();
+
+        var properties = GetTypeProperties(type, false);
+        var fields = GetTypeFields(type, false);
+
         json.Serialize("name", type.FullName);
-        json.SerializeList(type.GetProperties(), "properties", (json, f) =>
+        json.SerializeList(properties, "properties", (json, f) =>
         {
             json.Serialize("name", f.Name);
             json.Serialize("type", f.PropertyType.FullName);
@@ -116,7 +154,7 @@ public static class EditorHelper
                     json.Serialize("count", col.Count);
             }
         });
-        json.SerializeList(type.GetFields(), "fields", (json, f) =>
+        json.SerializeList(fields, "fields", (json, f) =>
         {
             json.Serialize("name", f.Name);
             json.Serialize("type", f.FieldType.FullName);
@@ -203,59 +241,6 @@ public static class EditorHelper
         return 0;
     }
 
-    public static string GetClass(string path)
-    {
-        Console.WriteLine("path: " + path);
-        if (!Scene.CurrentScene.GetNode(path, out var node))
-            return "";
-
-        JsonHelper json = new();
-        json.SerializeList(node.Components, "components", (json, c) =>
-        {
-            var type = c.GetType();
-
-            json.Serialize("name", type.FullName);
-            json.SerializeList(type.GetProperties(), "properties", (json, f) =>
-            {
-                json.Serialize("name", f.Name);
-                json.Serialize("type", f.PropertyType.FullName);
-
-                object? value = f.GetValue(c);
-
-                if (JsonHelper.TrySerializeSimpleValue(json, value, f.PropertyType))
-                {
-                }
-                else
-                {
-                    json.Serialize("expandable", true);
-
-                    if (value is System.Collections.ICollection col)
-                        json.Serialize("count", col.Count);
-                }
-            });
-            json.SerializeList(type.GetFields(), "fields", (json, f) =>
-            {
-                json.Serialize("name", f.Name);
-                json.Serialize("type", f.FieldType.FullName);
-
-                object? value = f.GetValue(c);
-
-                if (JsonHelper.TrySerializeSimpleValue(json, value, f.FieldType))
-                {
-                }
-                else
-                {
-                    json.Serialize("expandable", true);
-
-                    if (value is System.Collections.ICollection col)
-                        json.Serialize("count", col.Count);
-                }
-            });
-        });
-
-        return json.ToString();
-    }
-
 
     public static void SetValue(string json)
     {
@@ -307,7 +292,8 @@ public static class EditorHelper
             return;
         }
 
-        var fieldInfo = type.GetField(field.Name);
+        var fields = GetTypeFields(type, false);
+        var fieldInfo = fields.FirstOrDefault(f => f.Name == field.Name);
         var propertyInfo = type.GetProperty(field.Name);
         if (fieldInfo == null && propertyInfo == null)
         {       
@@ -356,7 +342,8 @@ public static class EditorHelper
             return;
         }
 
-        var fieldInfo = type.GetField(field.Name);
+        var fields = GetTypeFields(type, false);
+        var fieldInfo = fields.FirstOrDefault(f => f.Name == field.Name);
         var propertyInfo = type.GetProperty(field.Name);
         if (fieldInfo == null && propertyInfo == null)
         {       
@@ -378,6 +365,75 @@ public static class EditorHelper
         }
     }
 
+
+
+    public static void CallMethod(string json)
+    {
+        MethodJson? field = JsonHelper.Parse<MethodJson>(json);
+        if (field == null)
+        {
+            Console.WriteLine("[Warning] : Failed to parse field json");
+            return;
+        }
+
+        if (field.Path == null)
+        {
+            //SetClassField(field);
+        }
+        else
+        {
+            CallComponentMethod(field);
+        }
+    }
+
+    private static void CallComponentMethod(MethodJson method)
+    {
+        if (method.Path == null || method.Class == null || method.Name == null)
+        {
+            Console.WriteLine("[Warning] : Field does not have the required fields");
+            return;
+        }
+
+        if (!Scene.CurrentScene.RootNode.GetNode(method.Path, out var node))
+        {
+            Console.WriteLine("[Warning] : No nodes found at path " + method.Path);
+            return;
+        }
+
+        Type? type = GetGlobalType(method.Class);
+        if (type == null)
+        {
+            Console.WriteLine("[Warning] : No type found " + method.Class);
+            return;
+        }
+
+        if (!node.GetComponent(type, out var component))
+        {
+            Console.WriteLine("[Warning] : No component found of type " + method.Class + " in node at " + method.Path);
+            return;
+        }
+
+        var methods = GetTypeMethods(type, false);
+        var methodInfo = methods.FirstOrDefault(m => m.Name == method.Name);
+
+        if (methodInfo == null)
+        {       
+            Console.WriteLine("[Warning] : No method " + method.Name + " found in component " + method.Class);
+            return;
+        }
+
+        try
+        {
+            if (methodInfo.GetParameters().Length == 0)
+                methodInfo.Invoke(component, null);
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine("[ERROR] : Unable to call method because of reason: " + ex);
+            return;
+        }
+    }
+
     private class FieldJson
     {
         public string? Path { get; set; }
@@ -385,5 +441,12 @@ public static class EditorHelper
         public string? Name { get; set; }
         public string? Type { get; set; }
         public string? Value { get; set; }
+    }
+
+    private class MethodJson
+    {
+        public string? Path { get; set; }
+        public string? Class { get; set; }
+        public string? Name { get; set; }
     }
 }

@@ -6,7 +6,6 @@ namespace PBG.NewVoxel;
 public static class WorldShader
 {
     public static Shader Shader;
-
     [Uniform("ubo.view")]                       public static int View;
     [Uniform("ubo.proj")]                       public static int Projection;
     [Uniform("ubo.uCloseLightSpaceMatrix")]     public static int CloseLightSpaceMatrix;

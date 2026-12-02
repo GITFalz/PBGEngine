@@ -9,6 +9,8 @@ using PBG.Graphics;
 using PBG.MathLibrary;
 using PBG.Noise;
 
+using static PBG.UI.Styles;
+
 namespace PBG.NewVoxel;
 
 [InternalSystemInit(InitPriority.ScriptSystem)]

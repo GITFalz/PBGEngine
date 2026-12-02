@@ -41,10 +41,10 @@ public class Game : GameWindow
         Scene.OnLoaded += scene =>
         {
             var json = Editor.EditorHelper.GetSceneJson();
-            Send(CommandHelper.Create(CommandType.SceneHierarchy, json));
+            Send(new CommandBuilder(CommandType.SceneHierarchy, 0).Append(json));
         };
         
-        Scene.LoadScene("NodeTest");
+        Scene.LoadScene("UITest");
 
         Engine.CommandHelper.Add(CommandType.KeyDown, msg => 
         {
@@ -94,20 +94,20 @@ public class Game : GameWindow
 
         Engine.CommandHelper.Add(CommandType.NodeComponents, msg => 
         {
-            var json = Editor.EditorHelper.GetNodeComponentsJson(msg.Content);
-            Send(CommandHelper.Create(CommandType.NodeComponents, json));
+            var json = Editor.EditorHelper.GetNodeComponentsJson2(msg.Content);
+            Send(new CommandBuilder(CommandType.NodeComponents, 0).Append(json));
         });
 
         Engine.CommandHelper.Add(CommandType.SearchClass, msg => 
         {
             var json = Editor.EditorHelper.SearchClass(msg.Content);
-            Send(CommandHelper.Create(CommandType.SearchClass, json));
+            Send(new CommandBuilder(CommandType.SearchClass, 0).Append(json));
         });
 
         Engine.CommandHelper.Add(CommandType.ClassInfo, msg => 
         {
             var json = Editor.EditorHelper.ClassInfo(msg.Content);
-            Send(CommandHelper.Create(CommandType.ClassInfo, json));
+            Send(new CommandBuilder(CommandType.ClassInfo, 0).Append(json));
         });
 
         Engine.CommandHelper.Add(CommandType.SetField, msg => 
@@ -115,6 +115,16 @@ public class Game : GameWindow
             Editor.EditorHelper.SetValue(msg.Content);
         });
 
+        Engine.CommandHelper.Add(CommandType.CallMethod, msg => 
+        {
+            Editor.EditorHelper.CallMethod(msg.Content);
+        });
+
+        Engine.CommandHelper.Add(CommandType.ComponentFieldInfo, msg => 
+        {
+            var json = Editor.EditorHelper.GetComponentFieldInfo(msg.Content);
+            Send(new CommandBuilder(CommandType.ComponentFieldInfo, 0).Append(json));
+        });
     }
 
     public override void OnRenderLoad()
@@ -124,18 +134,20 @@ public class Game : GameWindow
 
     public override void OnUpdate(double delta)
     {
-
+        if (GameTime.FpsUpdated)
+        {
+            Send(new CommandBuilder(CommandType.EngineFps, 0).Append(GameTime.Fps));
+        }
     }
 
     public override void OnRender()
     {
-        FrameIndex?.Increment();
+        
     }
 
     public override void OnUnload()
     {
         Engine.pipeEndpoint?.Dispose();
-        FrameIndex?.Dispose();
 
         PBGConsole.Save();
     }
