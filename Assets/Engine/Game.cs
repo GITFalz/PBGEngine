@@ -159,10 +159,14 @@ public class Game : GameWindow
             if (field == null)
                 return;
 
-            var col = field.GenerateField();
-            JsonValue.CurrentCol?.AddElement(col);
+            var member = InspectorMember.ClickedMember;
+            if (member != null && member.Collection != null)
+            {
+                member.Dispose();
+                field.GenerateInspectorTreeChildren(member);
+                member.GenerateChildUI(EditorMenu.Instance.ComponentsScroll);
+            }
 
-            EditorMenu.Instance.ComponentsScroll.QueueAlign();
             EditorMenu.Instance.ComponentsScroll.QueueUpdateTransformation();
             EditorMenu.Instance.ComponentsScroll.QueueUpdateScaling();
         });

@@ -10,6 +10,17 @@ public class JsonComponentsGraph
 {
     public List<JsonComponent>? Components { get; set; } = null;
 
+    public InspectorBase GenerateInspectorTree()
+    {
+        InspectorBase inspector = new();
+
+        if (Components != null)
+        foreach (var component in Components)
+            component.GenerateInspectorTree(inspector);
+        
+        return inspector;
+    }
+
     public void GenerateNodes(UIVScroll hierarchy)
     {
         if (Components == null)
@@ -39,18 +50,38 @@ public class JsonComponentsGraph
 
 public class JsonComponent
 {
-    public string? Name { get; set; } = null;
-    public string? ComponentId { get; set; } = null;
-    public List<JsonValue>? Properties { get; set; } = null;
-    public List<JsonValue>? Fields { get; set; } = null;
-    public List<JsonMethod>? Methods { get; set; } = null;
+    public string? Name { get; set; }
+    public int? ComponentId { get; set; }
+    public List<FieldJson>? Properties { get; set; }
+    public List<FieldJson>? Fields { get; set; }
+    public List<JsonMethod>? Methods { get; set; }
+
+    public void GenerateInspectorTree(InspectorBase inspector)
+    {
+        if (ComponentId == null)
+            return;
+
+        InspectorComponent component = inspector.New(Name ?? "N/A", EditorMenu.CurrentNodePath, ComponentId.Value);
+
+        if (Properties != null)
+        foreach (var property in Properties)
+            property.GenerateInspectorTree(component, InspectorMemberType.Property);
+
+        if (Fields != null)
+        foreach (var field in Fields)
+            field.GenerateInspectorTree(component, InspectorMemberType.Field);
+        
+        /*
+        if (Methods != null)
+        foreach (var method in Methods)
+            method
+            */
+    }
 
     public UIElementBase? GenerateFields(UIVScroll scroll)
     {
         if (Name == null || ComponentId == null)
             return null;
-
-        int componentId = int.Parse(ComponentId);
 
         var fieldCol = new UIVCol(grow_children, w_full, spacing_[2], invisible, padding_bottom_[5]);
         var icon = new UIButton(gray_[70], left_[5], icon_[7], middle_left, h_[20], w_[20]);
@@ -75,14 +106,14 @@ public class JsonComponent
         if (Properties != null)
         foreach (var property in Properties)
         {
-            var sub = property.GenerateField(componentId, Name, value => property.SetValue(EditorMenu.CurrentNodePath, Name, value));
+            var sub = property.GenerateField(); //this, componentId, Name, value => property.SetValue(EditorMenu.CurrentNodePath, Name, value));
             fieldCol += sub;
         }
 
         if (Fields != null)
         foreach (var field in Fields)
         {
-            var sub = field.GenerateField(componentId, Name, value => field.SetValue(EditorMenu.CurrentNodePath, Name, value));
+            var sub = field.GenerateField(); //this, componentId, Name, value => field.SetValue(EditorMenu.CurrentNodePath, Name, value));
             fieldCol += sub;
         }
 
@@ -257,7 +288,7 @@ public class JsonValue
     }
 
 
-    public UIElementBase GenerateField(int id, string parentName, Action<string> setValue)
+    public UIElementBase GenerateField(JsonComponent parent, int id, string parentName, Action<string> setValue)
     {
         string name = Name ?? "N/A";
         var col = new UIVCol(grow_children, w_full, spacing_[2]);

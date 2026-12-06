@@ -218,7 +218,7 @@ public class EditorMenu : ScriptingNode
                 }
                 
                 if (_engineMessagesScroll.IsAtMaxScrollPosition)
-                    _engineMessagesScroll.QueueScrollTopTop();
+                    _engineMessagesScroll.QueueScrollToTop();
             }
         }
 
@@ -472,7 +472,17 @@ public class EditorMenu : ScriptingNode
                         {
                             GameWindow.Send(new CommandBuilder(CommandType.Resize, 0).Append(GameWidth, GameHeight));
                         }),
-                        new UIVScroll(w_full, h_full, scroll_speed_[100], mask_children).Out(out _engineMessagesScroll)
+                        new UICol(w_full, h_[30], blank_full_g_[HeaderGray])[
+                            new UIHCol(middle_center, w_full_minus_[10], h_[20])[
+                                new UICol(w_[20], h_[20], blank_sharp_g_[50], alpha_[0], hover_color_[(0, 0, 0, 0), (0.5f, 0.5f, 0.5f, 0.5f)], hover_color_duration_[0.1f]).OnClick(_ =>
+                                {
+                                    _engineMessagesScroll.QueueScrollToTop();
+                                })[
+                                    new UIImg(w_[20], h_[20], icon_[5], bg_white)
+                                ]
+                            ]
+                        ],
+                        new UIVScroll(bottom_left, w_full, h_full_minus_[30], scroll_speed_[100], mask_children).Out(out _engineMessagesScroll)
                     ]
                 ],
                 BlackVsep,
@@ -536,14 +546,23 @@ public class EditorMenu : ScriptingNode
         graph?.GenerateNodes(HierarchyScroll);
     }
 
+    public InspectorBase Inspector = new();
+
     public void GenerateComponents(string json)
     {
         Console.WriteLine(json);
 
         JsonComponentsGraph? graph = JsonHelper.Parse<JsonComponentsGraph>(json);
-        
+
         ComponentsScroll.DeleteChildren();
-        graph?.GenerateNodes(ComponentsScroll);
+
+        Inspector.Dispose();
+
+        if (graph != null)
+        {
+            Inspector = graph.GenerateInspectorTree(); 
+            Inspector.GenerateUI(ComponentsScroll);
+        }
     }
 
     public void GenerateClassInfo(string json)
