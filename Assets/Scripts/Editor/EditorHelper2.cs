@@ -39,12 +39,33 @@ public static partial class EditorHelper
     }
 
 
+    private static void SerializeValue(JsonHelper json, object value) => SerializeValue(json, value, value.GetType());
     private static void SerializeValue(JsonHelper json, object? value, Type type)
     {
-        if (JsonHelper.TrySerializeSimpleValue(json, value, type)){}
-        else 
+        if (value == null)
+            return;
+
+        if (JsonHelper.TrySerializeSimpleValue(json, value))
+            return;
+
+        if (value is System.Collections.IList list)
         {
-            json.Serialize("expandable", true);
+            json.Serialize("isArray", true);
+            json.Serialize("count", list.Count);
+            return;
+        }
+
+        if (type.IsClass)
+        {
+            SerializeClass(json, value);
+            return;
+        }
+
+        if (type.IsValueType)
+        {
+            Console.WriteLine($"[INFO] : Value is a value type called '{type.FullName}'");
+            json.Serialize("type", type.FullName);
+            return;
         }
     }
     
@@ -75,12 +96,20 @@ public static partial class EditorHelper
         if (properties.Length > 0)
         json.SerializeList(properties, "properties", (json, p) =>
         {
-            json.Serialize("name", p.Name);
-            json.Serialize("type", p.PropertyType.FullName);
+            try
+            {
+                json.Serialize("name", p.Name);
+                json.Serialize("type", p.PropertyType.FullName);
 
-            bool isStatic = p.GetGetMethod()?.IsStatic == true;
-            object? value = instance != null ? p.GetValue(instance) : (isStatic ? p.GetValue(null) : null);
-            SerializeValue(json, value, p.PropertyType);
+                bool isStatic = p.GetGetMethod()?.IsStatic == true;
+                object? value = instance != null ? p.GetValue(instance) : (isStatic ? p.GetValue(null) : null);
+                SerializeValue(json, value, p.PropertyType);
+            }
+            catch
+            {
+                Console.WriteLine($"[ERROR] : Property '{p.Name}' in class '{type.FullName}'");
+                throw;
+            }
         });
         if (methods.Length > 0)
         json.SerializeList(methods, "methods", (json, m) =>
@@ -109,7 +138,7 @@ public static partial class EditorHelper
             return "";
         }
 
-        if (!node.GetComponent(componentId, out var component))
+        if (!node.TryGetComponent(componentId, out var component))
         {
             Console.WriteLine($"[WARNING] : Could not find component with id '{componentId}'");
             return "";
@@ -161,39 +190,37 @@ public static partial class EditorHelper
 
     public class ComponentFieldJson
     {
-        public string? NodePath { get; set; } = null;
-        public string? ComponentId { get; set; } = null;
-        public PathJson? Path { get; set; } = null;
+        public string? Path { get; set; } = null;
+        public int? ID { get; set; } = null;
+        public PathJson? In { get; set; } = null;
 
         public bool GetFieldInfo(JsonHelper json)
         {
-            if (NodePath == null || !Scene.CurrentScene.GetNode(NodePath, out var node))
+            if (Path == null || !Scene.CurrentScene.GetNode(Path, out var node))
             {
-                Console.WriteLine($"[WARNING] : Could not find node at path '{NodePath}'");
+                Console.WriteLine($"[WARNING] : Could not find node at path '{Path}'");
                 return false;
             }
 
-            if (ComponentId == null)
+            if (ID == null)
             {
                 Console.WriteLine($"[WARNING] : Component id is null");
                 return false;
             }
 
-            int id = int.Parse(ComponentId);
-
-            if (!node.GetComponent(id, out var component))
+            if (!node.TryGetComponent(ID.Value, out var component))
             {
-                Console.WriteLine($"[WARNING] : Could not find component with id '{id}'");
+                Console.WriteLine($"[WARNING] : Could not find component with id '{ID}'");
                 return false;
             }
 
-            if (Path == null)
+            if (In == null)
             {
                 Console.WriteLine($"[WARNING] : No path was found");
                 return false;
             }
 
-            Path.GetFieldInfo(json, component);
+            In.GetFieldInfo(json, component);
             return true;
         }
     }
@@ -201,6 +228,8 @@ public static partial class EditorHelper
     public class PathJson
     {
         public string? Name { get; set; } = null;
+        public int? Index { get; set; } = null;
+        public PathJson? In { get; set; } = null;
 
         public bool GetFieldInfo(JsonHelper json, object parentInstance)
         {
@@ -212,6 +241,27 @@ public static partial class EditorHelper
             }
 
             Type parentType = parentInstance.GetType();
+
+            // if parent is an array
+            if (Index != null)
+            {
+                if (parentInstance is not System.Collections.IList list)
+                {
+                    Console.WriteLine($"[WARNING] : An index was used to get info but parent isn't an array");
+                    return false;
+                }
+
+                int index = Index.Value;
+                if (index < 0 || index >= list.Count)
+                {
+                    Console.WriteLine($"[WARNING] : Index is out of bounds '{Index}' -> '{list.Count}'");
+                    return false;
+                }
+
+                SerializeObject(Name, json, list[index]);
+                return true;
+            }
+
             var field = parentType.GetField(Name, BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance);
             if (field == null)
             {
@@ -223,35 +273,65 @@ public static partial class EditorHelper
             if (value == null)
             {
                 Console.WriteLine($"[WARNING] : Field '{Name}' has no value");
-                json.Serialize("value", null);
+                json.Serialize("value");
                 return true;
             }
 
-            if (!JsonHelper.TrySerializeSimpleValue(json, value, field.FieldType))
-            {
-                var fieldType = field.FieldType;
-                Console.WriteLine((value is System.Collections.IList) + " " + fieldType.FullName);
-                if (value is System.Collections.IList list)
-                {
-                    Type elementType = fieldType.IsArray ? fieldType.GetElementType()! : fieldType.GetGenericArguments()[0];
-                        
-                    json.Serialize("isArray", true);
-                    json.Serialize("type", elementType.FullName);
-                    json.Serialize("count", list.Count);
-                }
-                else if (fieldType.IsClass)
-                {
-                    SerializeClass(json, value);
-                }
-                else 
-                {
-                    json.Serialize("value", null);
-                    json.Serialize("type", fieldType.FullName);
-                    return true;
-                }
-            }
+            SerializeObject(Name, json, value);
 
             return true;
+        }
+
+        private static Type? GetElementType(object instance)
+        {
+            var type = instance.GetType();
+            return type.IsArray ? type.GetElementType() : type.GetGenericArguments().FirstOrDefault();
+        }
+
+        public void SerializeObject(string name, JsonHelper json, object? obj)
+        {
+            if (obj == null)
+                return;
+
+            var type = obj.GetType();
+            Console.WriteLine("Serializing object: " + type.FullName);
+
+            if (In == null)
+            {
+                if (JsonHelper.TrySerializeSimpleValue(json, obj))
+                {
+                    json.Serialize("name", name);
+                    return;
+                }
+
+                if (obj is System.Collections.IList list)
+                {
+                    var elementType = GetElementType(list);
+                    json.Serialize("name", name);
+                    json.SerializeList(list, "elements", (json, obj, index) =>
+                    {
+                        json.Serialize("name", obj?.GetType().FullName);
+                        json.Serialize("index", index);
+                    });
+                    return;
+                }
+
+                if (type.IsClass)
+                {
+                    SerializeClass(json, obj);
+                    return;
+                }
+
+                if (type.IsValueType)
+                {
+                    SerializeClass(json, obj);
+                    return;
+                }
+
+                return;
+            }
+            
+            In.GetFieldInfo(json, obj);
         }
     }
 }
