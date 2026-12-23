@@ -10,7 +10,7 @@ public class NodeData(NodeBase node)
 
     public void Print(int o = 0)
     {
-        Console.WriteLine(PBG.String.Repeat(" ", o) + "" + Node.GetName() + " has parent cache? " + (Node.ParentCacheNode != null));
+        PBGEngine.Log(PBG.String.Repeat(" ", o) + "" + Node.GetName() + " has parent cache? " + (Node.ParentCacheNode != null));
 
         for (int i = 0; i < Children.Count; i++)
         {
@@ -35,7 +35,7 @@ public class NodeData(NodeBase node)
         }
         else if (Node is CacheNode cacheNode)
         {
-            Console.WriteLine("Is cache node in node data and has " + Children.Count + " children");
+            PBGEngine.Log("Is cache node in node data and has " + Children.Count + " children");
             var cacheNoiseNode = cacheNode.GenerateNoiseNode(manager, ref index);
             for (int i = 0; i < Children.Count; i++)
             {
@@ -107,7 +107,7 @@ public class NodeData(NodeBase node)
     public NodeConfig? Save()
     {
         NodeConfig config = Node.Save();
-        Console.WriteLine("Saving " + Node.GetName() + " " + config.GetType().Name);
+        PBGEngine.Log("Saving " + Node.GetName() + " " + config.GetType().Name);
         if (config is EmptyNodeConfig)
             return null;
 

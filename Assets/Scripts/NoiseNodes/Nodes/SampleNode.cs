@@ -28,7 +28,7 @@ namespace PBG.Assets.Scripts.NoiseNodes.Nodes
 
             Result.SetValue(result);
 
-            //Console.WriteLine(Scale + " " + Offset + " " + result);
+            //PBGEngine.Log(Scale + " " + Offset + " " + result);
             */
         }
 

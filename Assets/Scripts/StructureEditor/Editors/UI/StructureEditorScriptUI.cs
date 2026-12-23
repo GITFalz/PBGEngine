@@ -126,7 +126,7 @@ public class StructureEditorScriptUI(StructureEditor editor) : UIScript
         }
         else if (editor.SelectedBoundingBox != null)
         {
-            Console.WriteLine("Compilation Sucessfull!!!");
+            PBGEngine.Log("Compilation Sucessfull!!!");
 
             var data = StructureCompiler.Compiler.CompileData;
             for (int i = 0; i < data.WarningLog.Count; i++)

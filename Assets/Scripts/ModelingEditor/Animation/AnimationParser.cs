@@ -33,7 +33,7 @@ public static class AnimationParser
 
                 if (!_currentParseAction.TryGetValue(key, out ParseAction? action))
                 {
-                    Console.WriteLine($"Action not found for {key} at line {i + 1}");
+                    PBGEngine.Log($"Action not found for {key} at line {i + 1}");
                     return false;
                 }
 
@@ -56,7 +56,7 @@ public static class AnimationParser
             {
                 index++;
                 var values = line.Split([' ', '\t'], StringSplitOptions.RemoveEmptyEntries);
-                Console.WriteLine($"line: {line}"); 
+                PBGEngine.Log($"line: {line}"); 
                 if (values.Length != 2)
                     return false;
 

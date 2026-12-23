@@ -600,7 +600,7 @@ public class NodeValue_Block : NodeValue
                 {
                     var dragBlock = StructureNodeManager.Instance.dragBlockUI.DragBlockCollection;
                     Name = dragBlock.Dataset.String("block");
-                    Console.WriteLine(Name);
+                    PBGEngine.Log(Name);
                     NodeManager.Compile();
                 }
                 click = false;

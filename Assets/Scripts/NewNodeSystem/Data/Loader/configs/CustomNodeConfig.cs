@@ -25,8 +25,8 @@ public class CustomNodeConfig : NodeConfig
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"[Warning] : blank node {Name} was not found");
-                Console.WriteLine($"[Error] : it threw error '{ex.Message}'");
+                PBGEngine.Log($"[Warning] : blank node {Name} was not found");
+                PBGEngine.Log($"[Error] : it threw error '{ex.Message}'");
                 return null;
             }
         }
@@ -38,8 +38,8 @@ public class CustomNodeConfig : NodeConfig
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"[Warning] : node {Name} was not found");
-                Console.WriteLine($"[Error] : it threw error '{ex.Message}'");
+                PBGEngine.Log($"[Warning] : node {Name} was not found");
+                PBGEngine.Log($"[Error] : it threw error '{ex.Message}'");
                 throw;
             }
         }

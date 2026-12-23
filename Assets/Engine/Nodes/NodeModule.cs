@@ -176,16 +176,16 @@ public class NodeModule : ScriptingNode
             return false;
         }
 
-        //Console.WriteLine("trying connection");
+        //PBGEngine.Log("trying connection");
 
         // if input is already connection or any duplicates exist
         if (Connections.Any(c => IsConnectionValid(c, connection)))
         {
-            //Console.WriteLine("connection failed");
+            //PBGEngine.Log("connection failed");
             return false;
         }
 
-        //Console.WriteLine("connection succeeded");
+        //PBGEngine.Log("connection succeeded");
         Connections.Add(connection);
         _modifiedConnections = true;
         return true;

@@ -23,17 +23,17 @@ public class TimingStopwatch
     /// </summary>
     public void End()
     {
-        Console.WriteLine("── Timing ─────────────────────");
+        PBGEngine.Log("── Timing ─────────────────────");
         double previous = 0;
 
         foreach (var (label, ms) in _points)
         {
             double delta = ms - previous;
-            Console.WriteLine($"{label,-20} {ms,6} µs   (+{delta} µs)");
+            PBGEngine.Log($"{label,-20} {ms,6} µs   (+{delta} µs)");
             previous = ms;
         }
 
-        Console.WriteLine($"{"TOTAL",-20} {_sw.Elapsed.TotalMicroseconds,6} µs");
-        Console.WriteLine("───────────────────────────────");
+        PBGEngine.Log($"{"TOTAL",-20} {_sw.Elapsed.TotalMicroseconds,6} µs");
+        PBGEngine.Log("───────────────────────────────");
     }
 }

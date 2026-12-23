@@ -36,7 +36,7 @@ namespace PBG.Voxel
         {
             if (Chunk.Blocks == null)
             {
-                Console.WriteLine("no blocks");
+                PBGEngine.Log("no blocks");
                 return true;
             }
 
@@ -97,12 +97,12 @@ namespace PBG.Voxel
                 }
                 else
                 {
-                    Console.WriteLine("Couldn't find a available data pool");
+                    PBGEngine.Log("Couldn't find a available data pool");
                 }
             }
             catch (Exception e)
             {
-                Console.WriteLine(e.Message);
+                PBGEngine.Log(e.Message);
                 throw;
             }
 

@@ -250,7 +250,7 @@ namespace PBG.Compiler.Lines
                         print += ", ";
                     print += parameters[i];
                 }
-                Console.WriteLine(print + ")");
+                PBGEngine.Log(print + ")");
                 return new FloatValue();
             };
         }

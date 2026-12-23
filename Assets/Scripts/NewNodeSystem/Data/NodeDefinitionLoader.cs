@@ -44,7 +44,7 @@ public class NodeDefinitionLoader
             string configFilePath = Path.Combine(nodeFolder, "config.json");
             if (!File.Exists(configFilePath))
             {
-                Console.WriteLine("No config file was found for the node at: " + nodeFolder);
+                PBGEngine.Log("No config file was found for the node at: " + nodeFolder);
                 continue;
             }
 

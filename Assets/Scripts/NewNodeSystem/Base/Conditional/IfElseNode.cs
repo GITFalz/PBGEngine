@@ -96,30 +96,30 @@ public class IfElseNode : NodeBase
             Expression defaultValue = input.Value.GetExpression();
             if (input.Input == null || !input.Input.IsConnected || input.Input.Output == null)
             {
-                Console.WriteLine(input.Identifier + " not connected here 1");
+                PBGEngine.Log(input.Identifier + " not connected here 1");
                 getter = new(input.Value.GetValueType(), null, defaultValue);
             }
             else
             {
-                Console.WriteLine("Getting setter: " + input.Input.Output.OutputField.Identifier + " from node: " + input.Input.Output.Node.GetName());
+                PBGEngine.Log("Getting setter: " + input.Input.Output.OutputField.Identifier + " from node: " + input.Input.Output.Node.GetName());
                 if (connections.TryGetValue(input.Input.Output.Node, out var sets) && sets.TryGetValue(input.Input.Output.OutputField.Identifier, out var set))
                 {
-                    Console.WriteLine("Setter found!!!");
+                    PBGEngine.Log("Setter found!!!");
                     if (input.ConversionValue != null && set.Variable != null)
                     {
-                        Console.WriteLine("conversion");
-                        Console.WriteLine(input.Value + " " + input.ConversionValue + " " + set.Variable.Type);
+                        PBGEngine.Log("conversion");
+                        PBGEngine.Log(input.Value + " " + input.ConversionValue + " " + set.Variable.Type);
                         getter = new(input.Value.GetValueType(), ExpressionHelper.ConvertTo(input.ConversionValue.GetValueType(), input.Value.GetValueType(), set.Variable), defaultValue);
                     }
                     else
                     {
-                        Console.WriteLine("normal because: " + (input.ConversionValue == null) + " or " + (set.Variable == null));
+                        PBGEngine.Log("normal because: " + (input.ConversionValue == null) + " or " + (set.Variable == null));
                         getter = new(input.Value.GetValueType(), set.Variable, defaultValue);
                     }
                 }
                 else
                 {
-                    Console.WriteLine(input.Identifier + " not connected here 2 because: ");
+                    PBGEngine.Log(input.Identifier + " not connected here 2 because: ");
 
                     getter = new(input.Value.GetValueType(), null, defaultValue);
                 }
@@ -219,7 +219,7 @@ public class IfElseUI(
         new UICol(border_[5, 5, 5, 5], grow_children)[
             new UIImg(h_[40], w_full, blank_round, rgb_v3_[color]),
             new UICol(border_[0, 30, 0, 0], grow_children)[ 
-                new UIButton(w_full_minus_[25], h_[30], bottom_[30]).OnClick(Select).OnHold(MoveNode).OnHover(_ => { if (Input.IsKeyPressed(Key.K)) Console.WriteLine("Hovering " + node.GetName()); }),
+                new UIButton(w_full_minus_[25], h_[30], bottom_[30]).OnClick(Select).OnHold(MoveNode).OnHover(_ => { if (Input.IsKeyPressed(Key.K)) PBGEngine.Log("Hovering " + node.GetName()); }),
                 new UIText($"IfElse", mc_[6], fs_[1], bottom_[20], left_[5]),
                 new UIText("X", top_right, mc_[1], fs_[1.2f], bottom_[20], right_[5]).OnClick(DeleteNode),
                 new UICol(grow_children)[

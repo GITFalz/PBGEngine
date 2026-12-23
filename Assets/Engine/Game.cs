@@ -94,6 +94,7 @@ public class Game : GameWindow
 
         Engine.CommandHelper.Add(CommandType.NodeComponents, msg => 
         {
+            Console.WriteLine(msg.Content);
             var json = Editor.EditorHelper.GetNodeComponentsJson2(msg.Content);
             Send(new CommandBuilder(CommandType.NodeComponents, 0).Append(json));
         });

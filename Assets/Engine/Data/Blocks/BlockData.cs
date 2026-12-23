@@ -91,7 +91,7 @@ namespace PBG.NewVoxel
                 string blockFile = blockFiles[i]; 
                 if (!BlockDataLoader.LoadFromPath(blockFile, out var blockJson))
                 {
-                    Console.WriteLine("[Error] : [BlockLoader] : An error occured when deserializing the block in file: " + blockFile);
+                    PBGEngine.Log("[Error] : [BlockLoader] : An error occured when deserializing the block in file: " + blockFile);
                     continue;
                 }
 
@@ -120,7 +120,7 @@ namespace PBG.NewVoxel
                     }
                 }
 
-                Console.WriteLine($"[Loaded block] : '{blockJson.Name}'");
+                PBGEngine.Log($"[Loaded block] : '{blockJson.Name}'");
             }
             
             var json = JsonSerializer.Serialize(registry, options);

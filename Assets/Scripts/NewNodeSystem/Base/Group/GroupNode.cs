@@ -397,13 +397,13 @@ public class GroupNodeUI(
 
                 if (Input.IsKeyPressed(Key.K))
                 {
-                    Console.WriteLine("Hovering Group node " + node.ID); 
-                    Console.WriteLine("---- Nodes ----");
+                    PBGEngine.Log("Hovering Group node " + node.ID); 
+                    PBGEngine.Log("---- Nodes ----");
                     for (int i = 0; i < node.Data.Nodes.Nodes.Count; i++)
                     {
-                        Console.WriteLine(node.Data.Nodes.Nodes[i].GetName());
+                        PBGEngine.Log(node.Data.Nodes.Nodes[i].GetName());
                     }
-                    Console.WriteLine("---- End ----");
+                    PBGEngine.Log("---- End ----");
                 }
             }),
             new UIText($"Group {node.GroupName}", mc_[node.GroupName.Length + 6], fs_[1.5f], bottom_[20], left_[5]),

@@ -34,7 +34,7 @@ public class ObjectEditor : BaseEditor
     {
         Started = true;
         /*
-        Console.WriteLine("Start Modeling Editor");
+        PBGEngine.Log("Start Modeling Editor");
 
         if (_started)
         {

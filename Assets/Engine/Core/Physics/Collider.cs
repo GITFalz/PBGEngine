@@ -34,7 +34,7 @@ namespace PBG.Physics
             Vector3 minB = collider.Min;
             Vector3 maxB = collider.Max;
 
-            //Console.WriteLine($"Testing Collision: MinA: {minA} - MaxA: {maxA} - MinB: {minB} - MaxB: {maxB} going {velocity}");
+            //PBGEngine.Log($"Testing Collision: MinA: {minA} - MaxA: {maxA} - MinB: {minB} - MaxB: {maxB} going {velocity}");
 
             if (velocity.X > 0.0f)
             {
@@ -106,8 +106,8 @@ namespace PBG.Physics
                 zExit = zInvExit / velocity.Z;
             }
 
-            //Console.WriteLine($"Entry: {xEntry}, {yEntry}, {zEntry}");
-            //Console.WriteLine($"Exit: {xExit}, {yExit}, {zExit}");
+            //PBGEngine.Log($"Entry: {xEntry}, {yEntry}, {zEntry}");
+            //PBGEngine.Log($"Exit: {xExit}, {yExit}, {zExit}");
 
             if (xEntry < 0 && yEntry < 0 && zEntry < 0)
                 return (1, null);
@@ -118,7 +118,7 @@ namespace PBG.Physics
             float entryTime = Mathf.Max(xEntry, yEntry, zEntry);
             float exitTime = Mathf.Min(xExit, yExit, zExit);
 
-            //Console.WriteLine($"Entry Time: {entryTime}, Exit Time: {exitTime}");
+            //PBGEngine.Log($"Entry Time: {entryTime}, Exit Time: {exitTime}");
 
             if (entryTime > exitTime)
                 return (1, null);

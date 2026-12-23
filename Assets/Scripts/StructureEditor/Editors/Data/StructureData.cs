@@ -353,7 +353,7 @@ public class StructureModule
     public bool GenerateRandom(BaseStructureGenerator generator, List<StructureData> boundingBoxes, List<StructureBoundingBoxPlacement> placements, int maxChain, int seed)
     {
         if (generator.Debug)
-            Console.WriteLine(Repeat("--", Placement.Depth) + "Generating: " + Placement + "\n");
+            PBGEngine.Log(Repeat("--", Placement.Depth) + "Generating: " + Placement + "\n");
 
         List<ConnectionModule> connections1_copy = [.. Connections];
         StructureEditor.Shuffle(connections1_copy, seed + Mathf.FloorToInt(111 * Hash.HashVector3(Placement.Position)));
@@ -370,7 +370,7 @@ public class StructureModule
             if (Placement.Depth + 1 < maxChain)
             {
                 if (generator.Debug)
-                    Console.WriteLine(Repeat("_____", Placement.Depth) + $"-Testing for connection {i+1}");
+                    PBGEngine.Log(Repeat("_____", Placement.Depth) + $"-Testing for connection {i+1}");
 
                 StructureBoundingBoxPlacement? bestPlacement = null;
                 StructureModule bestModule = null!;
@@ -384,7 +384,7 @@ public class StructureModule
                 {
                     var boundingBox = boundingBoxes_copy[j];
                     if (generator.Debug)
-                        Console.WriteLine(Repeat("_____", Placement.Depth) + "--Trying bounding box " + boundingBox.Name);
+                        PBGEngine.Log(Repeat("_____", Placement.Depth) + "--Trying bounding box " + boundingBox.Name);
 
                     StructureModule module = boundingBox.GetModule(new()
                     {
@@ -403,7 +403,7 @@ public class StructureModule
                             continue;
                         }
                         if (generator.Debug)
-                            Console.WriteLine(Repeat("_____", Placement.Depth) + "---Trying connection " + k+1);
+                            PBGEngine.Log(Repeat("_____", Placement.Depth) + "---Trying connection " + k+1);
 
                         if (c1_module.Point.HasAvoidCategory(c2_module.Point))
                             continue;
@@ -448,7 +448,7 @@ public class StructureModule
                             if (score >= 1)
                             {
                                 if (generator.Debug)
-                                    Console.WriteLine(Repeat("_____", Placement.Depth) + "----[Sucess] : score is max, moving to next");
+                                    PBGEngine.Log(Repeat("_____", Placement.Depth) + "----[Sucess] : score is max, moving to next");
                                 placements.Add(newPlacement);
                                 c1_module.Module = module;
                                 c2_module.Module = this;
@@ -463,7 +463,7 @@ public class StructureModule
                             else if (score > 0 && score > bestScore)
                             {
                                 if (generator.Debug)
-                                    Console.WriteLine(Repeat("_____", Placement.Depth) + "----[Success] : score is new best: " + score);
+                                    PBGEngine.Log(Repeat("_____", Placement.Depth) + "----[Success] : score is new best: " + score);
                                 bestPlacement = newPlacement;
                                 bestModule = module;
                                 bestConnection = c2_module;
@@ -472,13 +472,13 @@ public class StructureModule
                             else
                             {
                                 if (generator.Debug)
-                                    Console.WriteLine(Repeat("_____", Placement.Depth) + "----[Meh] : score is lacking: " + score);
+                                    PBGEngine.Log(Repeat("_____", Placement.Depth) + "----[Meh] : score is lacking: " + score);
                             }
                         }  
                         else
                         {
                             if (generator.Debug)
-                                Console.WriteLine(Repeat("_____", Placement.Depth) + "----[Error] : is occupied");
+                                PBGEngine.Log(Repeat("_____", Placement.Depth) + "----[Error] : is occupied");
                         }
                     }
 
@@ -496,7 +496,7 @@ public class StructureModule
                     bestModule.Placement = bestPlacement;
 
                     if (generator.Debug)
-                        Console.WriteLine(Repeat("_____", Placement.Depth) + "----[Success] : best bounding box is " + bestPlacement.Data.Name + " with a score of " + bestScore + ", moving on to next");
+                        PBGEngine.Log(Repeat("_____", Placement.Depth) + "----[Success] : best bounding box is " + bestPlacement.Data.Name + " with a score of " + bestScore + ", moving on to next");
 
                     bestModule.GenerateRandom(generator, boundingBoxes_copy, placements, maxChain, seed);
                 }

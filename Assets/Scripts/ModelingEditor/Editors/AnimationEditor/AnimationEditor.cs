@@ -258,7 +258,7 @@ public class AnimationEditor : BaseEditor
         TransformGizmo.GenerateWorldSpacePoints();
         RotationGizmo.GenerateWorldSpacePoints();
 
-        Console.WriteLine("Awake Animation Editor");
+        PBGEngine.Log("Awake Animation Editor");
 
         foreach (var (_, model) in ModelManager.Models)
         {
@@ -428,7 +428,7 @@ public class AnimationEditor : BaseEditor
                 RotationGizmo.GenerateWorldSpacePoints();
                 if (Model == null)
                 {
-                    Console.WriteLine("Buddy you fucked up, model is null somehow");
+                    PBGEngine.Log("Buddy you fucked up, model is null somehow");
                 }
                 Model?.UpdateBonePosition(Model.AnimationRig, Editor.ProjectionMatrix, Camera.ViewMatrix);
             }
@@ -859,7 +859,7 @@ public class AnimationEditor : BaseEditor
                 }
                 else
                 {
-                    Console.WriteLine("Filed to generate position keyframe at index " + keyframe.Index + " when generating the timeline");
+                    PBGEngine.Log("Filed to generate position keyframe at index " + keyframe.Index + " when generating the timeline");
                 }
             }
 
@@ -872,7 +872,7 @@ public class AnimationEditor : BaseEditor
                 }
                 else
                 {
-                    Console.WriteLine("Filed to generate rotation keyframe at index " + keyframe.Index + " when generating the timeline");
+                    PBGEngine.Log("Filed to generate rotation keyframe at index " + keyframe.Index + " when generating the timeline");
                 }
             }
             foreach (var keyframe in boneAnimation.ScaleKeyframes)
@@ -884,7 +884,7 @@ public class AnimationEditor : BaseEditor
                 }
                 else
                 {
-                    Console.WriteLine("Filed to generate scale keyframe at index " + keyframe.Index + " when generating the timeline");
+                    PBGEngine.Log("Filed to generate scale keyframe at index " + keyframe.Index + " when generating the timeline");
                 }
             }
             i++;
@@ -916,10 +916,10 @@ public class AnimationEditor : BaseEditor
         for (int i = 0; i < model.AnimationRig.BonesList.Count; i++)
         {
             Bone bone = model.AnimationRig.BonesList[i];
-            Console.WriteLine("[Generation] : Generating bone " + bone.Name);
+            PBGEngine.Log("[Generation] : Generating bone " + bone.Name);
             if (!animation.GetBoneAnimation(bone.Name, out var boneAnimation))
             {
-                Console.WriteLine("No bone animation was found, generating a new one");
+                PBGEngine.Log("No bone animation was found, generating a new one");
                 boneAnimation = new NewBoneAnimation(bone.Name);
                 animation.AddBoneAnimation(boneAnimation);
             }
@@ -928,19 +928,19 @@ public class AnimationEditor : BaseEditor
 
             if (boneAnimation.PositionKeyframes.Count == 0)
             {
-                Console.WriteLine("No position keyframe found, adding a default position: " + bone.Position);
+                PBGEngine.Log("No position keyframe found, adding a default position: " + bone.Position);
                 PositionKeyframe keyframe = new PositionKeyframe(0, bone.Position);
                 boneAnimation.AddOrUpdateKeyframe(keyframe);
             }
             if (boneAnimation.RotationKeyframes.Count == 0)
             {
-                Console.WriteLine("No rotation keyframe found, adding a default rotation: " + bone.Rotation);
+                PBGEngine.Log("No rotation keyframe found, adding a default rotation: " + bone.Rotation);
                 RotationKeyframe keyframe = new RotationKeyframe(0, bone.Rotation);
                 boneAnimation.AddOrUpdateKeyframe(keyframe);
             }
             if (boneAnimation.ScaleKeyframes.Count == 0)
             {
-                Console.WriteLine("No scale keyframe found, adding a default scale: " + bone.Scale);
+                PBGEngine.Log("No scale keyframe found, adding a default scale: " + bone.Scale);
                 ScaleKeyframe keyframe = new ScaleKeyframe(0, bone.Scale);
                 boneAnimation.AddOrUpdateKeyframe(keyframe);
             }
@@ -1205,7 +1205,7 @@ public class AnimationEditor : BaseEditor
     {
         if (!BoneAnimations.TryGetValue(bone.Name, out var boneAnimation))
         {
-            Console.WriteLine("Couldn't find bone animation for " + bone.Name);
+            PBGEngine.Log("Couldn't find bone animation for " + bone.Name);
             return;
         }
         
@@ -1224,7 +1224,7 @@ public class AnimationEditor : BaseEditor
             var keyframeButton = CreateKeyElement(keyframe, boneAnimation, bone, frame);
             if (keyframeButton == null)
             {
-                Console.WriteLine("Failed to create keyframe button for " + bone.Name);
+                PBGEngine.Log("Failed to create keyframe button for " + bone.Name);
                 return;
             }
                 
@@ -1233,7 +1233,7 @@ public class AnimationEditor : BaseEditor
         }
         else
         {
-            Console.WriteLine("Failed to create keyframe for " + bone.Name);
+            PBGEngine.Log("Failed to create keyframe for " + bone.Name);
         }
     }
 

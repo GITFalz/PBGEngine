@@ -19,7 +19,7 @@ public static class ObjLoader
         models = [];
         if (!Path.Exists(path))
         {
-            Console.WriteLine($"[Warning] : obj file not found at path: '{path}'");
+            PBGEngine.Log($"[Warning] : obj file not found at path: '{path}'");
             return false;
         }
 
@@ -264,14 +264,14 @@ public static class ObjLoader
             }
             catch (Exception ex)
             {
-                Console.WriteLine("[Error] : " + ex.Message);
+                PBGEngine.Log("[Error] : " + ex.Message);
                 return false;
             }
         }
 
         public override void OnCompleteBase()
         {
-            Console.WriteLine("Loaded model " + Succeded);
+            PBGEngine.Log("Loaded model " + Succeded);
             if (Succeded)
             {
                 for (int i = 0; i < _models.Count; i++)

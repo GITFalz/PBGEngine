@@ -677,7 +677,7 @@ public class TextureEditor : BaseEditor
     {
         if (Model != null)
         {
-            Console.WriteLine($"Loading Uvs from selected model {Model.Name}");
+            PBGEngine.Log($"Loading Uvs from selected model {Model.Name}");
             UvMesh.LoadModel(Model);
         }        
     }

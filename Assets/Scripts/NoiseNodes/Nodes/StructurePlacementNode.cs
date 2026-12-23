@@ -35,7 +35,7 @@ public class StructurePlacementNode(GetterValue[] getters, SetterValue[] setters
         }
 
         stopwatch.Stop();
-        //Console.WriteLine("structure generation: " + stopwatch.ElapsedMilliseconds + " ms");
+        //PBGEngine.Log("structure generation: " + stopwatch.ElapsedMilliseconds + " ms");
         */
     }
     

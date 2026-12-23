@@ -125,7 +125,7 @@ public class PBGConsole : ScriptingNode
     public static void AddCommand(CommandModule command)
     {
         if (!Commands.TryAdd(command.Name, command))
-            Console.WriteLine("[Warning] : Command '" + command.Name + "' already exists");
+            PBGEngine.Log("[Warning] : Command '" + command.Name + "' already exists");
     }
 
     void Start()

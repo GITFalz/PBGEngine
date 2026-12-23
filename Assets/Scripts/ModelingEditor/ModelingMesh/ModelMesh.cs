@@ -929,19 +929,19 @@ public class ModelMesh
             Triangle triangle = triangles[i];
             if (!VertexList.Contains(triangle.A) || !VertexList.Contains(triangle.B) || !VertexList.Contains(triangle.C))
             {
-                Console.WriteLine($"{triangle} is useless because of vertices.");
+                PBGEngine.Log($"{triangle} is useless because of vertices.");
                 triangle.Delete();
                 TriangleList.Remove(triangle);
             }
             if (!EdgeList.Contains(triangle.AB) || !EdgeList.Contains(triangle.BC) || !EdgeList.Contains(triangle.CA))
             {
-                Console.WriteLine($"{triangle} is useless because of edges: {triangle.AB}, {triangle.BC}, {triangle.CA}.");
+                PBGEngine.Log($"{triangle} is useless because of edges: {triangle.AB}, {triangle.BC}, {triangle.CA}.");
                 triangle.Delete();
                 TriangleList.Remove(triangle);
             }
             if (triangle.HasSameVertices())
             {
-                Console.WriteLine($"{triangle} is useless because of same vertices.");
+                PBGEngine.Log($"{triangle} is useless because of same vertices.");
                 triangle.Delete();
                 TriangleList.Remove(triangle);
             }

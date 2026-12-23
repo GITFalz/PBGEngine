@@ -59,12 +59,12 @@ public class NodeManager : ScriptingNode
 
     public static void PrintLines()
     {
-        //Console.WriteLine("----- Node lines -----");
+        //PBGEngine.Log("----- Node lines -----");
         foreach (var node in NodeCollection.Nodes)
         {
-            //Console.WriteLine(node.GetLine());
+            //PBGEngine.Log(node.GetLine());
         }
-        //Console.WriteLine("-----------------------");
+        //PBGEngine.Log("-----------------------");
     }
 
     public static void AddNode(NodeBase node)
@@ -153,8 +153,8 @@ public class NodeManager : ScriptingNode
         for (int i = 0; i < nodes.Count; i++)
         {
             var node = nodes[i];
-            Console.WriteLine("Making node tree with " + node.GetName());
-            Console.WriteLine("node has group parent? " + (node.ParentGroup != null) + " has cache node? " + (node.ParentCacheNode != null));
+            PBGEngine.Log("Making node tree with " + node.GetName());
+            PBGEngine.Log("node has group parent? " + (node.ParentGroup != null) + " has cache node? " + (node.ParentCacheNode != null));
             if (node is IfElseNode ifElseNode)
             {
                 if (node.ParentIfElseNode != null)
@@ -288,7 +288,7 @@ public class NodeManager : ScriptingNode
     public static void Save()
     {
 #if MYDEBUG
-        Console.WriteLine("Saving nodes: " + FileName);
+        PBGEngine.Log("Saving nodes: " + FileName);
 #endif
         string filePath = Path.Combine(Game.MainPath, "custom", "nodes", FileName + ".json");
         if (File.Exists(filePath))
@@ -309,7 +309,7 @@ public class NodeManager : ScriptingNode
     public static void SaveSelectedNodes(string path)
     {
 #if MYDEBUG
-        Console.WriteLine("Saving nodes: " + FileName);
+        PBGEngine.Log("Saving nodes: " + FileName);
 #endif
 
         var saver = new NodeSaver();
@@ -319,7 +319,7 @@ public class NodeManager : ScriptingNode
     public static void SaveGroup()
     {
 #if MYDEBUG
-        Console.WriteLine("Saving nodes: " + FileName);
+        PBGEngine.Log("Saving nodes: " + FileName);
 #endif
         string filePath = Path.Combine(Game.MainPath, "custom", "groups", FileName + ".json");
         if (File.Exists(filePath))
@@ -471,7 +471,7 @@ public class NodeManager : ScriptingNode
         if (File.Exists(name))
         {
             File.Delete(name);
-            //Console.WriteLine($"Node file deleted: {name}");
+            //PBGEngine.Log($"Node file deleted: {name}");
             if (LoadedFileName == Path.GetFileNameWithoutExtension(name))
             {
                 SetName("Base");
@@ -480,7 +480,7 @@ public class NodeManager : ScriptingNode
         }
         else
         {
-            //Console.WriteLine($"Node file not found: {name}");
+            //PBGEngine.Log($"Node file not found: {name}");
             return false;
         }
     }

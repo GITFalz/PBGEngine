@@ -22,7 +22,7 @@ public unsafe struct MeshMapping
         }
         else
         {
-            Console.WriteLine("Couldn't find a available data pool, this shouldn't happen");
+            PBGEngine.Log("Couldn't find a available data pool, this shouldn't happen");
         }
     }
     
@@ -42,7 +42,7 @@ public unsafe struct MeshMapping
             }
             else
             {
-                Console.WriteLine("Couldn't find a available data pool, this shouldn't happen");
+                PBGEngine.Log("Couldn't find a available data pool, this shouldn't happen");
             }
         }
 

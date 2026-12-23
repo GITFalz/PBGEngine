@@ -430,7 +430,7 @@ public class TimelineUI(
     {
         if (!BoneIndices.TryGetValue(bone, out var index))
         {
-            Console.WriteLine("Could not find bone " + bone.Name + " in the bone indices dictionnary");
+            PBGEngine.Log("Could not find bone " + bone.Name + " in the bone indices dictionnary");
             return null;
         }
         float width = TimelineCellSize;

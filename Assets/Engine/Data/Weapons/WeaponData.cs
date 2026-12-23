@@ -45,13 +45,13 @@ public class WeaponData
 
             if (definition == null)
             {
-                Console.WriteLine("[Error] : [BlockLoader] : An error occured when deserializing the block in file: " + weaponFile);
+                PBGEngine.Log("[Error] : [BlockLoader] : An error occured when deserializing the block in file: " + weaponFile);
                 continue;
             }
 
             WeaponDefinitions[definition.Name] = definition;
 
-            Console.WriteLine($"[Loaded weapon] : {definition}");
+            PBGEngine.Log($"[Loaded weapon] : {definition}");
         }
     }
 

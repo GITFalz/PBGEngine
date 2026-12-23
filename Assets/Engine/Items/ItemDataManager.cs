@@ -166,8 +166,8 @@ public static class ItemDataManager
 
         catch (Exception ex)
         {
-            Console.WriteLine($"[Critical Error] : Failed to generate icons: {ex.Message}");
-            Console.WriteLine($"[Stack Trace] : {ex.StackTrace}");
+            PBGEngine.Log($"[Critical Error] : Failed to generate icons: {ex.Message}");
+            PBGEngine.Log($"[Stack Trace] : {ex.StackTrace}");
             throw; // Re-throw to maintain original behavior
         }
 

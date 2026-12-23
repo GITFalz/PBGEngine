@@ -64,7 +64,7 @@ public static partial class EditorHelper
 
     public static string GetNodeComponentsJson(string path)
     {
-        Console.WriteLine("path: " + path);
+        PBGEngine.Log("path: " + path);
         if (!Scene.CurrentScene.GetNode(path, out var node))
             return "";
 
@@ -247,7 +247,7 @@ public static partial class EditorHelper
         FieldJson? field = JsonHelper.Parse<FieldJson>(json);
         if (field == null)
         {
-            Console.WriteLine("[Warning] : Failed to parse field json");
+            PBGEngine.Log("[Warning] : Failed to parse field json");
             return;
         }
 
@@ -281,14 +281,14 @@ public static partial class EditorHelper
     {
         if (field.Class == null || field.Name == null || field.Type == null || field.Value == null)
         {
-            Console.WriteLine("[Warning] : Field does not have the required fields");
+            PBGEngine.Log("[Warning] : Field does not have the required fields");
             return;
         }
 
         Type? type = GetGlobalType(field.Class);
         if (type == null)
         {
-            Console.WriteLine("[Warning] : No type found " + field.Class);
+            PBGEngine.Log("[Warning] : No type found " + field.Class);
             return;
         }
 
@@ -297,7 +297,7 @@ public static partial class EditorHelper
         var propertyInfo = type.GetProperty(field.Name);
         if (fieldInfo == null && propertyInfo == null)
         {       
-            Console.WriteLine("[Warning] : No field or property " + field.Name + " found in component " + field.Class);
+            PBGEngine.Log("[Warning] : No field or property " + field.Name + " found in component " + field.Class);
             return;
         }
 
@@ -310,7 +310,7 @@ public static partial class EditorHelper
         }
         catch (Exception ex)
         {
-            Console.WriteLine("[ERROR] : Unable to set field because of reason: " + ex);
+            PBGEngine.Log("[ERROR] : Unable to set field because of reason: " + ex);
             return;
         }
     }
@@ -319,26 +319,26 @@ public static partial class EditorHelper
     {
         if (field.Path == null || field.Class == null || field.Name == null || field.Type == null || field.Value == null)
         {
-            Console.WriteLine("[Warning] : Field does not have the required fields");
+            PBGEngine.Log("[Warning] : Field does not have the required fields");
             return;
         }
 
         if (!Scene.CurrentScene.RootNode.GetNode(field.Path, out var node))
         {
-            Console.WriteLine("[Warning] : No nodes found at path " + field.Path);
+            PBGEngine.Log("[Warning] : No nodes found at path " + field.Path);
             return;
         }
 
         Type? type = GetGlobalType(field.Class);
         if (type == null)
         {
-            Console.WriteLine("[Warning] : No type found " + field.Class);
+            PBGEngine.Log("[Warning] : No type found " + field.Class);
             return;
         }
 
         if (!node.GetComponent(type, out var component))
         {
-            Console.WriteLine("[Warning] : No component found of type " + field.Class + " in node at " + field.Path);
+            PBGEngine.Log("[Warning] : No component found of type " + field.Class + " in node at " + field.Path);
             return;
         }
 
@@ -347,7 +347,7 @@ public static partial class EditorHelper
         var propertyInfo = type.GetProperty(field.Name);
         if (fieldInfo == null && propertyInfo == null)
         {       
-            Console.WriteLine("[Warning] : No field or property " + field.Name + " found in component " + field.Class);
+            PBGEngine.Log("[Warning] : No field or property " + field.Name + " found in component " + field.Class);
             return;
         }
 
@@ -360,7 +360,7 @@ public static partial class EditorHelper
         }
         catch (Exception ex)
         {
-            Console.WriteLine("[ERROR] : Unable to set field because of reason: " + ex);
+            PBGEngine.Log("[ERROR] : Unable to set field because of reason: " + ex);
             return;
         }
     }
@@ -372,7 +372,7 @@ public static partial class EditorHelper
         MethodJson? field = JsonHelper.Parse<MethodJson>(json);
         if (field == null)
         {
-            Console.WriteLine("[Warning] : Failed to parse field json");
+            PBGEngine.Log("[Warning] : Failed to parse field json");
             return;
         }
 
@@ -390,26 +390,26 @@ public static partial class EditorHelper
     {
         if (method.Path == null || method.Class == null || method.Name == null)
         {
-            Console.WriteLine("[Warning] : Field does not have the required fields");
+            PBGEngine.Log("[Warning] : Field does not have the required fields");
             return;
         }
 
         if (!Scene.CurrentScene.RootNode.GetNode(method.Path, out var node))
         {
-            Console.WriteLine("[Warning] : No nodes found at path " + method.Path);
+            PBGEngine.Log("[Warning] : No nodes found at path " + method.Path);
             return;
         }
 
         Type? type = GetGlobalType(method.Class);
         if (type == null)
         {
-            Console.WriteLine("[Warning] : No type found " + method.Class);
+            PBGEngine.Log("[Warning] : No type found " + method.Class);
             return;
         }
 
         if (!node.GetComponent(type, out var component))
         {
-            Console.WriteLine("[Warning] : No component found of type " + method.Class + " in node at " + method.Path);
+            PBGEngine.Log("[Warning] : No component found of type " + method.Class + " in node at " + method.Path);
             return;
         }
 
@@ -418,7 +418,7 @@ public static partial class EditorHelper
 
         if (methodInfo == null)
         {       
-            Console.WriteLine("[Warning] : No method " + method.Name + " found in component " + method.Class);
+            PBGEngine.Log("[Warning] : No method " + method.Name + " found in component " + method.Class);
             return;
         }
 
@@ -429,7 +429,7 @@ public static partial class EditorHelper
         }
         catch (Exception ex)
         {
-            Console.WriteLine("[ERROR] : Unable to call method because of reason: " + ex);
+            PBGEngine.Log("[ERROR] : Unable to call method because of reason: " + ex);
             return;
         }
     }

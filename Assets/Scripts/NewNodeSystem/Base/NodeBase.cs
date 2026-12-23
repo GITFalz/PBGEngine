@@ -139,7 +139,7 @@ public abstract class NodeBase
     public void DisconnectFromCache()
     {
         ParentCacheNode = null;
-        Console.WriteLine("Disconnecting " + GetName());
+        PBGEngine.Log("Disconnecting " + GetName());
         
         var inputs = GetInputNodes();
         foreach (var (_, node) in inputs)

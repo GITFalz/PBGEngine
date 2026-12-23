@@ -408,7 +408,7 @@ public class ModelingEditingMode : ModelingBase
             
         StashMesh();
         
-        Console.WriteLine("Extruding");
+        PBGEngine.Log("Extruding");
         Extrusion[(int)selectionType]();
 
         if (!CanGenerateBuffers)
@@ -573,13 +573,13 @@ public class ModelingEditingMode : ModelingBase
     public void Handle_Mapping()
     {
 #if MYDEBUG
-        Console.WriteLine("=== Handle_Mapping Started ===");
+        PBGEngine.Log("=== Handle_Mapping Started ===");
 #endif
 
         if (Model == null)
         {
 #if MYDEBUG
-            Console.WriteLine("Model is null, returning early");
+            PBGEngine.Log("Model is null, returning early");
 #endif
             return;
         }
@@ -975,8 +975,8 @@ public class ModelingEditingMode : ModelingBase
 
                 Vector3 sizeC = maxC - minC;
 
-                //Console.WriteLine("Size original: " + size + " Volume: " + size.X * size.Y * size.Z);
-                //Console.WriteLine("Size rotated: " + sizeC + " Volume: " + sizeC.X * sizeC.Y * sizeC.Z);
+                //PBGEngine.Log("Size original: " + size + " Volume: " + size.X * size.Y * size.Z);
+                //PBGEngine.Log("Size rotated: " + sizeC + " Volume: " + sizeC.X * sizeC.Y * sizeC.Z);
 
                 if (sizeC.X * sizeC.Z < size.X * size.Z)
                 {
@@ -1001,32 +1001,32 @@ public class ModelingEditingMode : ModelingBase
     /*
     public void Handle_Mapping()
     {
-        Console.WriteLine("=== Handle_Mapping Started ===");
+        PBGEngine.Log("=== Handle_Mapping Started ===");
 
         if (Model == null)
         {
-            Console.WriteLine("Model is null, returning early");
+            PBGEngine.Log("Model is null, returning early");
             return;
         }
 
         StashMesh();
-        Console.WriteLine("Mesh stashed");
+        PBGEngine.Log("Mesh stashed");
 
         Handle_SelectAllVertices();
-        Console.WriteLine("All vertices selected");
+        PBGEngine.Log("All vertices selected");
 
         CanStash = false;
         CanGenerateBuffers = false;
-        Console.WriteLine("CanStash and CanGenerateBuffers set to false");
+        PBGEngine.Log("CanStash and CanGenerateBuffers set to false");
 
         List<Triangle> triangles = Model.GetFullSelectedTriangles(Model.SelectedVertices);
-        Console.WriteLine($"Initial triangles count: {triangles.Count}");
+        PBGEngine.Log($"Initial triangles count: {triangles.Count}");
 
         Dictionary<string, Triangle> trianglesDict = [];
         List<BoundingBoxRegion> boundingBoxes = [];
 
         for (int i = 0; i < triangles.Count; i++) { triangles[i].ID = i.ToString(); trianglesDict.Add(i.ToString(), triangles[i]); }
-        Console.WriteLine($"Triangles dictionary created with {trianglesDict.Count} entries");
+        PBGEngine.Log($"Triangles dictionary created with {trianglesDict.Count} entries");
 
         ModelMesh tempMesh = new(Model);
 
@@ -1036,106 +1036,106 @@ public class ModelingEditingMode : ModelingBase
         Vector3 max = Vector3.Zero;
 
         ModelCopy copy = new ModelCopy(Model.SelectedVertices);
-        Console.WriteLine($"ModelCopy created with {Model.SelectedVertices.Count} vertices");
+        PBGEngine.Log($"ModelCopy created with {Model.SelectedVertices.Count} vertices");
 
         List<(Vector3, Vector3, List<Vertex>)> minMax = [];
         float approximateVolume = 0;
 
         // Basic flattening and packing
-        Console.WriteLine("\n--- Starting Basic Flattening and Packing ---");
+        PBGEngine.Log("\n--- Starting Basic Flattening and Packing ---");
         int regionCount = 0;
         while (triangles.Count > 0)
         {
             regionCount++;
-            Console.WriteLine($"\nProcessing region {regionCount}, remaining triangles: {triangles.Count}");
+            PBGEngine.Log($"\nProcessing region {regionCount}, remaining triangles: {triangles.Count}");
 
             // Get a region of triangles from a mesh to flatten out
             Model.SelectedTriangles = triangles[0].GetTriangleRegion([]).ToList();
-            Console.WriteLine($"Selected triangle region with {Model.SelectedTriangles.Count} triangles");
+            PBGEngine.Log($"Selected triangle region with {Model.SelectedTriangles.Count} triangles");
 
             Model.SelectedVertices = Model.GetVertices(Model.SelectedTriangles);
-            Console.WriteLine($"Selected {Model.SelectedVertices.Count} vertices for region");
+            PBGEngine.Log($"Selected {Model.SelectedVertices.Count} vertices for region");
 
             triangles.RemoveAll(t => Model.SelectedTriangles.Contains(t));
-            Console.WriteLine($"Triangles remaining after removal: {triangles.Count}");
+            PBGEngine.Log($"Triangles remaining after removal: {triangles.Count}");
 
             // Remove region from the original mesh and flatten the region
             Handle_SeperateSelection();
-            Console.WriteLine("Selection separated");
+            PBGEngine.Log("Selection separated");
 
             MoveSelectedVertices(offset);
-            Console.WriteLine($"Vertices moved by offset: {offset}");
+            PBGEngine.Log($"Vertices moved by offset: {offset}");
 
             Handle_Flattening();
-            Console.WriteLine("Flattening applied");
+            PBGEngine.Log("Flattening applied");
 
             // if any vertices are present:
             // 1. Flip the region if the normal of the first triangle is facing down
             // 2. Get the smallest possible bounding box of the selected region and rotate it if needed before moving it next to the last one
             if (Model.SelectedVertices.Count != 0)
             {
-                Console.WriteLine($"Processing {Model.SelectedVertices.Count} vertices in region");
+                PBGEngine.Log($"Processing {Model.SelectedVertices.Count} vertices in region");
 
                 // Flip the region if the normal of the first triangle is facing down
                 List<Triangle> tris = Model.GetFullSelectedTriangles(Model.SelectedVertices);
-                Console.WriteLine($"Got {tris.Count} triangles for flip check");
+                PBGEngine.Log($"Got {tris.Count} triangles for flip check");
 
                 if (tris.Count > 0)
                 {
                     Triangle first = tris[0];
                     first.UpdateNormal();
-                    Console.WriteLine($"First triangle normal: {first.Normal}");
+                    PBGEngine.Log($"First triangle normal: {first.Normal}");
 
                     if (Vector3.Dot(first.Normal, (0, 1, 0)) < 0)
                     {
-                        Console.WriteLine("Normal is facing down, calculating center for flip");
+                        PBGEngine.Log("Normal is facing down, calculating center for flip");
                         Vector3 center = Model.SelectedVertices[0];
                         for (int i = 1; i < Model.SelectedVertices.Count; i++)
                         {
                             center += Model.SelectedVertices[i];
                         }
                         center /= Model.SelectedVertices.Count;
-                        Console.WriteLine($"Center calculated: {center}");
+                        PBGEngine.Log($"Center calculated: {center}");
 
                         foreach (var vert in Model.SelectedVertices)
                         {
                             vert.SetPosition(Mathf.RotatePoint(vert, center, (1, 0, 0), 180f));
                         }
-                        Console.WriteLine("Flip code is commented out");
+                        PBGEngine.Log("Flip code is commented out");
                     }
                     else
                     {
-                        Console.WriteLine("Normal is facing up, no flip needed");
+                        PBGEngine.Log("Normal is facing up, no flip needed");
                     }
                 }
 
                 // Get the smallest possible bounding box of the selected region and rotate it if needed before moving it next to the last one
                 Mathf.GetSmallestBoundingBox(Model.SelectedVertices, out min, out max);
-                Console.WriteLine("GetSmallestBoundingBox is commented out");
+                PBGEngine.Log("GetSmallestBoundingBox is commented out");
 
                 minMax.Add((min, max, [.. Model.SelectedVertices]));
-                Console.WriteLine($"Added to minMax list. Min: {min}, Max: {max}");
+                PBGEngine.Log($"Added to minMax list. Min: {min}, Max: {max}");
 
                 Vector2 size = max.Xz - min.Xz;
                 float volume = size.X * size.Y;
                 approximateVolume += volume;
-                Console.WriteLine($"Region size: {size}, volume: {volume}, total approximate volume: {approximateVolume}");
+                PBGEngine.Log($"Region size: {size}, volume: {volume}, total approximate volume: {approximateVolume}");
             }
         }
 
-        Console.WriteLine($"\n--- Basic Flattening Complete. Processed {regionCount} regions ---");
+        PBGEngine.Log($"\n--- Basic Flattening Complete. Processed {regionCount} regions ---");
 
         double sideLength = Math.Sqrt(approximateVolume);
         float skip = (float)sideLength / 50;
-        Console.WriteLine($"Side length: {sideLength}, skip distance: {skip}");
+        PBGEngine.Log($"Side length: {sideLength}, skip distance: {skip}");
 
-        Console.WriteLine("\n--- Applying Initial Offsets ---");
+        PBGEngine.Log("\n--- Applying Initial Offsets ---");
         int vertexMoveCount = 0;
         foreach (var (Min, Max, vertices) in minMax)
         {
             Vector3 size = Max - Min;
             Vector3 vOffset = (offset.X - Min.X, 0, -Min.Z);
-            Console.WriteLine($"Processing region with {vertices.Count} vertices. Size: {size}, Offset: {vOffset}");
+            PBGEngine.Log($"Processing region with {vertices.Count} vertices. Size: {size}, Offset: {vOffset}");
 
             BoundingBoxRegion region = new BoundingBoxRegion(Min + vOffset, Max + vOffset, vertices);
             boundingBoxes.Add(region);
@@ -1147,20 +1147,20 @@ public class ModelingEditingMode : ModelingBase
             }
 
             offset.X += size.X + skip;
-            Console.WriteLine($"New offset.X: {offset.X}");
+            PBGEngine.Log($"New offset.X: {offset.X}");
         }
-        Console.WriteLine($"Total vertices moved: {vertexMoveCount}");
-        Console.WriteLine($"Total bounding boxes: {boundingBoxes.Count}");
+        PBGEngine.Log($"Total vertices moved: {vertexMoveCount}");
+        PBGEngine.Log($"Total bounding boxes: {boundingBoxes.Count}");
 
         Handle_SelectAllVertices(false);
-        Console.WriteLine("All vertices selected (false parameter)");
+        PBGEngine.Log("All vertices selected (false parameter)");
 
         foreach (var tris in Model.GetFullSelectedTriangles(Model.SelectedVertices))
             trianglesDict[tris.ID] = tris;
-        Console.WriteLine("Triangles dictionary updated");
+        PBGEngine.Log("Triangles dictionary updated");
 
         // Better packing algorithm
-        Console.WriteLine("\n--- Starting Better Packing Algorithm ---");
+        PBGEngine.Log("\n--- Starting Better Packing Algorithm ---");
 
         // Packing algorithm
         bool packed = false;
@@ -1168,7 +1168,7 @@ public class ModelingEditingMode : ModelingBase
         while (!packed)
         {
             packingIteration++;
-            Console.WriteLine($"\nPacking iteration {packingIteration}");
+            PBGEngine.Log($"\nPacking iteration {packingIteration}");
 
             bool needsPacking = false;
 
@@ -1176,7 +1176,7 @@ public class ModelingEditingMode : ModelingBase
             BoundingBoxRegion last = boundingBoxes[^1];
             boundingBoxes.RemoveAt(boundingBoxes.Count - 1);
             Vector3 lastSize = last.Size;
-            Console.WriteLine($"Testing last region. Size: {lastSize}, Remaining regions: {boundingBoxes.Count}");
+            PBGEngine.Log($"Testing last region. Size: {lastSize}, Remaining regions: {boundingBoxes.Count}");
 
             Vector3 bestMin = Vector3.Zero;
             int bestIndex = 0;
@@ -1186,18 +1186,18 @@ public class ModelingEditingMode : ModelingBase
             {
                 min = boundingBoxes[i].Min;
                 max = boundingBoxes[i].Max;
-                //Console.WriteLine($"  Testing against region {i}. Min: {min}, Max: {max}");
+                //PBGEngine.Log($"  Testing against region {i}. Min: {min}, Max: {max}");
 
                 if (min.X >= sideLength) // If the region is too far to the right, skip it
                 {
-                    //Console.WriteLine($"  Region {i} is too far right (min.X: {min.X} >= sideLength: {sideLength}), needs packing");
+                    //PBGEngine.Log($"  Region {i} is too far right (min.X: {min.X} >= sideLength: {sideLength}), needs packing");
                     needsPacking = true;
                     continue;
                 }
 
                 Vector3 testMinLeft = (min.X, 0, max.Z + skip); // Tesing the region above the current one on the left side
                 Vector3 testMinRight = (max.X - lastSize.X, 0, max.Z + skip); // Tesing the region above the current one on the right side
-                //Console.WriteLine($"  Test positions - Left: {testMinLeft}, Right: {testMinRight}");
+                //PBGEngine.Log($"  Test positions - Left: {testMinLeft}, Right: {testMinRight}");
 
                 bool collidingLeft = false;
                 for (int j = 0; j < boundingBoxes.Count; j++)
@@ -1211,28 +1211,28 @@ public class ModelingEditingMode : ModelingBase
                     if (last & bB)
                     {
                         collidingLeft = true;
-                        //Console.WriteLine($"  Left position collides with region {j}");
+                        //PBGEngine.Log($"  Left position collides with region {j}");
                         break;
                     }
                 }
 
                 if (!collidingLeft)
                 {
-                    //Console.WriteLine($"  Left position is valid");
+                    //PBGEngine.Log($"  Left position is valid");
                     bestIndex = i;
 
                     if (!foundAtLeastOne || testMinLeft.Z < bestMin.Z) // Only set the best index if it is the first one or if it is smaller than the current best
                     {
                         bestMin = testMinLeft;
                         foundAtLeastOne = true;
-                        //Console.WriteLine($"  New best position found at left: {bestMin}");
+                        //PBGEngine.Log($"  New best position found at left: {bestMin}");
                     }
                     continue;
                 }
 
                 if (max.X < sideLength) // Only test the right side if the region is not too far to the right
                 {
-                    //Console.WriteLine($"  Testing right side (max.X: {max.X} < sideLength: {sideLength})");
+                    //PBGEngine.Log($"  Testing right side (max.X: {max.X} < sideLength: {sideLength})");
                     bool collidingRight = false;
                     for (int j = 0; j < boundingBoxes.Count; j++)
                     {
@@ -1245,20 +1245,20 @@ public class ModelingEditingMode : ModelingBase
                         if (last & bB)
                         {
                             collidingRight = true;
-                            //Console.WriteLine($"  Right position collides with region {j}");
+                            //PBGEngine.Log($"  Right position collides with region {j}");
                             break;
                         }
                     }
 
                     if (!collidingRight)
                     {
-                        //Console.WriteLine($"  Right position is valid");
+                        //PBGEngine.Log($"  Right position is valid");
                         bestIndex = i;
                         if (!foundAtLeastOne || testMinRight.Z < bestMin.Z)
                         {
                             bestMin = testMinRight;
                             foundAtLeastOne = true;
-                            //Console.WriteLine($"  New best position found at right: {bestMin}");
+                            //PBGEngine.Log($"  New best position found at right: {bestMin}");
                         }
                         continue;
                     }
@@ -1267,23 +1267,23 @@ public class ModelingEditingMode : ModelingBase
 
             last.SetMin(bestMin);
             boundingBoxes.Insert(bestIndex, last);
-            Console.WriteLine($"Region inserted at index {bestIndex} with position {bestMin}");
+            PBGEngine.Log($"Region inserted at index {bestIndex} with position {bestMin}");
 
             if (!needsPacking)
             {
                 packed = true;
-                Console.WriteLine("Packing complete, no more regions need packing");
+                PBGEngine.Log("Packing complete, no more regions need packing");
                 break;
             }
         }
-        Console.WriteLine($"Packing algorithm finished after {packingIteration} iterations");
+        PBGEngine.Log($"Packing algorithm finished after {packingIteration} iterations");
 
         // Move the regions to their new positions
-        Console.WriteLine("\n--- Moving Regions to Final Positions ---");
+        PBGEngine.Log("\n--- Moving Regions to Final Positions ---");
         foreach (var region in boundingBoxes)
         {
             Vector3 o = region.Min - region.OriginalMin;
-            Console.WriteLine($"Moving region by offset: {o}, affecting {region.Vertices.Count} vertices");
+            PBGEngine.Log($"Moving region by offset: {o}, affecting {region.Vertices.Count} vertices");
             foreach (var vert in region.Vertices)
             {
                 vert.MovePosition(o);
@@ -1291,22 +1291,22 @@ public class ModelingEditingMode : ModelingBase
         }
 
         // Get the current bounding box
-        Console.WriteLine("\n--- Calculating Final Bounding Box ---");
+        PBGEngine.Log("\n--- Calculating Final Bounding Box ---");
         min = (float.MaxValue, float.MaxValue, float.MaxValue);
         max = (float.MinValue, float.MinValue, float.MinValue);
 
         Handle_SelectAllVertices(false);
-        Console.WriteLine($"All vertices selected: {Model.SelectedVertices.Count} vertices");
+        PBGEngine.Log($"All vertices selected: {Model.SelectedVertices.Count} vertices");
 
         foreach (var vert in Model.SelectedVertices)
         {
             min = Mathf.Min(min, vert);
             max = Mathf.Max(max, vert);
         }
-        Console.WriteLine($"Final bounding box - Min: {min}, Max: {max}");
+        PBGEngine.Log($"Final bounding box - Min: {min}, Max: {max}");
 
         // Move the mesh to 0,0,0
-        Console.WriteLine("Moving mesh to origin (0,0,0)");
+        PBGEngine.Log("Moving mesh to origin (0,0,0)");
         foreach (var vert in Model.SelectedVertices)
         {
             vert.MovePosition(-min);
@@ -1314,26 +1314,26 @@ public class ModelingEditingMode : ModelingBase
 
         min = Vector3.Zero;
         max -= min;
-        Console.WriteLine($"Adjusted bounding box - Min: {min}, Max: {max}");
+        PBGEngine.Log($"Adjusted bounding box - Min: {min}, Max: {max}");
 
         Vector3 bSize = max - min;
         float largestSide = Mathf.Max(bSize.X, bSize.Z);
-        Console.WriteLine($"Bounding box size: {bSize}, largest side: {largestSide}");
+        PBGEngine.Log($"Bounding box size: {bSize}, largest side: {largestSide}");
 
         Model.Mesh.Unload();
-        Console.WriteLine("Mesh unloaded");
+        PBGEngine.Log("Mesh unloaded");
 
         Model.Mesh.AddCopy(copy.Copy());
-        Console.WriteLine("Model copy added back to mesh");
+        PBGEngine.Log("Model copy added back to mesh");
 
         Handle_SelectAllVertices(false);
         triangles = Model.GetFullSelectedTriangles(Model.SelectedVertices);
-        Console.WriteLine($"Final triangles count: {triangles.Count}");
+        PBGEngine.Log($"Final triangles count: {triangles.Count}");
 
         Vector2 uvMin = Vector2.One;
         Vector2 uvMax = Vector2.Zero;
 
-        Console.WriteLine("\n--- Calculating UV Coordinates ---");
+        PBGEngine.Log("\n--- Calculating UV Coordinates ---");
         foreach (var triangle in triangles)
         {
             Triangle oldTriangle = trianglesDict[triangle.ID];
@@ -1349,14 +1349,14 @@ public class ModelingEditingMode : ModelingBase
             triangle.UvB = uvB;
             triangle.UvC = uvC;
         }
-        Console.WriteLine($"UV bounds - Min: {uvMin}, Max: {uvMax}");
+        PBGEngine.Log($"UV bounds - Min: {uvMin}, Max: {uvMax}");
 
         Vector2 uvSize = uvMax - uvMin;
         float smallest = Mathf.Max(uvSize.X, uvSize.Y);
         float multiplier = smallest == 0 ? 1 : 1 / smallest;
-        Console.WriteLine($"UV size: {uvSize}, smallest: {smallest}, multiplier: {multiplier}");
+        PBGEngine.Log($"UV size: {uvSize}, smallest: {smallest}, multiplier: {multiplier}");
 
-        Console.WriteLine("Normalizing UV coordinates");
+        PBGEngine.Log("Normalizing UV coordinates");
         foreach (var triangle in triangles)
         {
             triangle.UvA = (triangle.UvA - uvMin) * multiplier;
@@ -1366,18 +1366,18 @@ public class ModelingEditingMode : ModelingBase
 
         CanStash = true;
         CanGenerateBuffers = true;
-        Console.WriteLine("CanStash and CanGenerateBuffers set to true");
+        PBGEngine.Log("CanStash and CanGenerateBuffers set to true");
 
         Model.Mesh.CheckUselessVertices();
-        Console.WriteLine("Checked for useless vertices");
+        PBGEngine.Log("Checked for useless vertices");
 
         Model.Mesh.UpdateAndRegenerateAll();
-        Console.WriteLine("Mesh updated and regenerated");
+        PBGEngine.Log("Mesh updated and regenerated");
 
         Regenerate = true;
-        Console.WriteLine("Regenerate set to true");
+        PBGEngine.Log("Regenerate set to true");
 
-        Console.WriteLine("\n=== Handle_Mapping Completed ===");
+        PBGEngine.Log("\n=== Handle_Mapping Completed ===");
     }
     */
     

@@ -104,7 +104,7 @@ public class WorldNodeEditor : ScriptingNode
 
     void Exit()
     {
-        Console.WriteLine("World node editor exit");
+        PBGEngine.Log("World node editor exit");
 
         _settings = new()
         {
@@ -222,7 +222,7 @@ public class WorldNodeEditor : ScriptingNode
 
         if (Input.IsKeyPressed(Key.B))
         {
-            Console.WriteLine(_nodes.GetGLSLCode());
+            PBGEngine.Log(_nodes.GetGLSLCode());
 
             //WriteFinalShader();
         }
@@ -432,7 +432,7 @@ public class WorldNodeEditor : ScriptingNode
 
     private void OnNoiseClick(string name, Action<VoxelChunk> action)
     {
-        Console.WriteLine("setting action as: " + name);
+        PBGEngine.Log("setting action as: " + name);
         VoxelRenderer.ChunkAction = action;
         foreach (var (_, chunk) in _renderer.ChunkDictionnary)
         {

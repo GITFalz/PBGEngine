@@ -46,7 +46,7 @@ public class PlayerGameState : PlayerBaseState
 
     public override void Start()
     {
-        Console.WriteLine("Enter Player Game State");
+        PBGEngine.Log("Enter Player Game State");
         CurrentState.Start();
         _blockPlaceTimer = 0;
     }

@@ -1,0 +1,271 @@
+PString mainPath = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+
+        string openSansPath = mainPath / "OpenSans" / "OpenSans-Bold.ttf";
+
+        var parser = UIController.DefaultFont; //new FontParser(openSansPath);
+        //parser.Parse();
+
+        var red = new Color("#ff0000").Packed();
+        var green = new Color("#00ff00").Packed();
+        var blue = new Color("#0026ff").Packed();
+        var purple = new Color("#8400ff").Packed();
+
+        string text = "Hello my name is Bjorn! I am 21 years old";
+
+        float fontSize = 32;
+
+        float scale = fontSize / (float)parser.UnitsPerEm;
+
+        float et = 0;
+
+        for (int i = 0; i < text.Length; i++)
+        {
+            var character = text[i];
+
+            if (!parser.CMap.TryGetValue(character, out var index))
+                index = 0;
+
+            //Console.WriteLine("Character: " + character + " Index: " + index);
+
+            Vector2 _offset = (et, 0);
+
+            var glyphData = parser.GlyphDatas[index];
+            et += glyphData.AdvanceWidth * scale;
+
+            if (glyphData.xCoords.Length == 0)
+                continue;
+
+            var xCoords = glyphData.xCoords;
+            var yCoords = glyphData.yCoords;
+            var lastPoints = glyphData.LastPoints;
+
+            int last = 0;
+
+            bool previousState = false;
+            bool firstState = false;
+            bool stateA = false;
+
+            Vector2 previous = Vector2.Zero;
+            Vector2 first = Vector2.Zero;
+            Vector2 pointA = Vector2.Zero;
+
+            List<P>[] pointList = new List<P>[glyphData.LastPoints.Length];
+            for (int j = 0; j < pointList.Length; j++)
+                pointList[j] = [];
+
+            int lastPoint = glyphData.LastPoints.Length > 0 ? glyphData.LastPoints[0]+1 : glyphData.xCoords.Length;
+
+            if (true)
+            {
+                int offset = 0;
+                for (int v = 0; v < lastPoints.Length; v++)
+                {
+                    lastPoint = lastPoints[v];
+
+                    Point a = xCoords[lastPoint];
+                    Point b = yCoords[lastPoint];
+
+                    Vector2 l = (a.Pos * scale, -b.Pos * scale);
+                    bool lastState = a.OnCurve || b.OnCurve;
+
+                    var currentlist = pointList[v];
+
+                    currentlist.Add(new(){ Position = l, OnCurve = lastState });
+
+                    for (int j = offset; j <= lastPoint; j++)
+                    {
+                        a = xCoords[j];
+                        b = yCoords[j];
+
+                        Vector2 current = (a.Pos * scale, -b.Pos * scale);
+                        bool currentState = a.OnCurve || b.OnCurve;
+
+                        if (currentState == lastState)
+                        {
+                            var point = Mathf.Lerp(current, l, 0.5f);
+                            currentlist.Add(new(){ Position = point, OnCurve = currentState });
+                            PointDraw.AddPoint(point + _offset, currentState ? blue : purple);
+                        }
+
+
+                        PointDraw.AddPoint(current + _offset, currentState ? red : green);
+                        //if (j > 0)
+                            //LineDraw.AddLine(pointA + (left * 75, top * 100), 0xff000000, previous + (left * 75, top * 100), 0xff000000);
+
+                        currentlist.Add(new(){ Position = current, OnCurve = currentState });
+
+                        l = current;
+                        lastState = currentState;
+                    }
+
+                    offset = lastPoint + 1;
+                }
+            }
+
+            if (false)
+            {
+                for (int j = 0; j < glyphData.xCoords.Length; j++)
+                {
+                    Point a = glyphData.xCoords[j];
+                    Point b = glyphData.yCoords[j];
+
+                    Vector2 current = new Vector2(a.Pos * scale, -b.Pos * scale);
+                    bool currentState = a.OnCurve || b.OnCurve;
+
+                    if (j == 0)
+                    {
+                        first = current;
+                        firstState = currentState;
+                    }
+
+                    if (lastPoint == j)
+                    {
+                        pointA = first;
+                        stateA = firstState;
+                    }
+                    else
+                    {
+                        pointA = current;
+                        stateA = currentState;
+                    }
+
+                    if (j > 0 && stateA == previousState)
+                    {
+                        // point that is in between 2 points to make the bezier curve
+                        var point = Mathf.Lerp(pointA, previous, 0.5f);
+                        pointList[last].Add(new(){ Position = point, OnCurve = stateA });
+                        //PointDraw.AddPoint(point + offset, stateA ? blue : purple);
+                    }
+
+                    if (lastPoint == j)
+                    {
+                        lastPoint = glyphData.LastPoints[++last]+1; 
+
+                        first = current;
+                        firstState = currentState;
+                    }
+
+                    //PointDraw.AddPoint(current + offset, currentState ? red : green);
+                    //if (j > 0)
+                        //LineDraw.AddLine(pointA + (left * 75, top * 100), 0xff000000, previous + (left * 75, top * 100), 0xff000000);
+
+                    pointList[last].Add(new(){ Position = current, OnCurve = currentState });
+
+                    previous = current;
+                    previousState = currentState;
+                }
+
+                if (firstState == previousState)
+                {
+                    var point = Mathf.Lerp(first, previous, 0.5f);
+                    pointList[last].Add(new(){ Position = point, OnCurve = firstState });
+                    //PointDraw.AddPoint(point + offset, stateA ? blue : purple);
+                }
+            }
+
+            for (int x = 0; x < pointList.Length; x++)
+            {
+                var points = pointList[x];
+                
+
+                for (int j = 0; j < points.Count; j+=2)
+                {
+                    var a = points[j];
+                    var b = points[(j + 1) % points.Count];
+                    var c = points[(j + 2) % points.Count];
+
+                    uint color = (uint)((float)j / (float)points.Count * 255f);
+
+                    if (!b.OnCurve)
+                        BezierGenerate(a.Position + _offset, c.Position + _offset, b.Position + _offset);
+                    else
+                        LineDraw.AddLine(a.Position + _offset, color, c.Position + _offset, color);
+                }
+            }
+
+            /*
+            List<Vector2>[] pointList = new List<Vector2>[glyphData.LastPoints.Length];
+            for (int j = 0; j < pointList.Length; j++)
+                pointList[j] = [];
+
+            int lastPoint = glyphData.LastPoints.Length > 0 ? glyphData.LastPoints[0]+1 : glyphData.xCoords.Length;
+
+            for (int j = 0; j < glyphData.xCoords.Length; j++)
+            {
+                Point a = glyphData.xCoords[j];
+                Point b = glyphData.yCoords[j];
+
+                Vector2 current = previous + new Vector2(a.Pos * scale, -b.Pos * scale);
+                bool currentState = a.OnCurve || b.OnCurve;
+
+                if (j == 0)
+                {
+                    first = current;
+                    firstState = currentState;
+                }
+
+                if (lastPoint == j)
+                {
+                    pointA = first;
+                    stateA = firstState;
+                }
+                else
+                {
+                    pointA = current;
+                    stateA = currentState;
+                }
+
+                if (j > 0 && stateA == previousState)
+                {
+                    var point = Mathf.Lerp(pointA, previous, 0.5f);
+                    pointList[last].Add(point);
+                    //PointDraw.AddPoint(point + offset, stateA ? blue : purple);
+                }
+
+                if (lastPoint == j)
+                {
+                    lastPoint = glyphData.LastPoints[++last]+1; 
+
+                    first = current;
+                    firstState = currentState;
+                }
+
+                //PointDraw.AddPoint(current + offset, currentState ? red : green);
+                //if (j > 0)
+                    //LineDraw.AddLine(pointA + (left * 75, top * 100), 0xff000000, previous + (left * 75, top * 100), 0xff000000);
+
+                pointList[last].Add(current);
+
+                previous = current;
+                previousState = currentState;
+            }
+
+            if (firstState == previousState)
+            {
+                var point = Mathf.Lerp(first, previous, 0.5f);
+                pointList[last].Add(point);
+                //PointDraw.AddPoint(point + offset, stateA ? blue : purple);
+            }
+
+            for (int x = 0; x < pointList.Length; x++)
+            {
+                var points = pointList[x];
+                uint color = (uint)((float)x / (float)pointList.Length * 255f);
+
+                for (int j = 0; j < points.Count; j+=2)
+                {
+                    var a = points[j];
+                    var b = points[(j + 1) % points.Count];
+                    var c = points[(j + 2) % points.Count];
+
+                    if (!b.OnCurve)
+                        BezierGenerate(a.Position, c.Position, b.Position, lines);
+                        
+                    lines.Add(new(){ Start = a.Position, End = b.Position });
+                }
+            }*/
+
+            //LineDraw.AddLine(first + (left * 75, top * 100), 0xff000000, previous + (left * 75, top * 100), 0xff000000);
+
+            //textCollection.Add(glyphCollection);
+        }

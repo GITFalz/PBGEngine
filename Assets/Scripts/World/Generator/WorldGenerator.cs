@@ -211,7 +211,7 @@ public class WorldGenerationProcess : ThreadProcess
         stopwatch.Stop();
         _ms = stopwatch.ElapsedMilliseconds;
 
-        //Console.WriteLine("generated in " + _ms + " ms");
+        //PBGEngine.Log("generated in " + _ms + " ms");
 
         return result;
     }

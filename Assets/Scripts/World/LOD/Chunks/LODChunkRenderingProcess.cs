@@ -19,7 +19,7 @@ public class LODChunkRenderingProcess : BaseChunkRenderingProcess
         Stopwatch stopwatch = Stopwatch.StartNew();
         //var result = VoxelChunkGenerator.GenerateChunkMesh(this, new LODChunkHandler(Chunk));
         stopwatch.Start();
-        //Console.WriteLine("Rendered " + Chunk.WorldPosition + " in " + stopwatch.ElapsedMilliseconds + " " + result);
+        //PBGEngine.Log("Rendered " + Chunk.WorldPosition + " in " + stopwatch.ElapsedMilliseconds + " " + result);
         return false;
     }
 
@@ -27,7 +27,7 @@ public class LODChunkRenderingProcess : BaseChunkRenderingProcess
 
     public override void OnCompleteBase()
     {
-        //Console.WriteLine("Finished rendering " + Chunk.WorldPosition);
+        //PBGEngine.Log("Finished rendering " + Chunk.WorldPosition);
         if (Failed)
         {
             return;
@@ -41,7 +41,7 @@ public class LODChunkRenderingProcess : BaseChunkRenderingProcess
         }
         catch (Exception e)
         {
-            Console.WriteLine(e.Message);
+            PBGEngine.Log(e.Message);
             throw;
         }
 

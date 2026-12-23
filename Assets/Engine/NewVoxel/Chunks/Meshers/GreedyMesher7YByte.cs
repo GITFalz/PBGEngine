@@ -566,7 +566,7 @@ public unsafe static class GreedyMesher7YByte
 
         Stopwatch sw = Stopwatch.StartNew();
         GetBitMaps(chunk, ref neighbours, workerId);
-        Console.WriteLine(sw.Elapsed.TotalMilliseconds);
+        PBGEngine.Log(sw.Elapsed.TotalMilliseconds);
         BuildMesh(chunk, ref mapping, workerId);   
 
         return true;

@@ -38,6 +38,6 @@ public static class DebugLog
         Console.Write($"[{type}] ");
         Console.ResetColor();
 
-        Console.WriteLine(message);
+        PBGEngine.Log(message);
     }
 }

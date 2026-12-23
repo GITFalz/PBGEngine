@@ -33,9 +33,9 @@ public class NodeManager : ScriptingNode
 
         block.Compile(context);
 
-        Console.WriteLine("---- TEST GLSL COMPILE ----");
-        Console.WriteLine(context.ToString());
-        Console.WriteLine("---- END ----");
+        PBGEngine.Log("---- TEST GLSL COMPILE ----");
+        PBGEngine.Log(context.ToString());
+        PBGEngine.Log("---- END ----");
     }
 
     void Update()

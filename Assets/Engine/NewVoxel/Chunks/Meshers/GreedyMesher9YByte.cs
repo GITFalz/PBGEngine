@@ -202,7 +202,7 @@ public unsafe class GreedyMesher9YByte
                 GenerateRight(chunk, ref meshMapping, rowRight, 31, z);
         }
 
-        //Console.WriteLine(stopwatch.Elapsed.TotalMilliseconds);
+        //PBGEngine.Log(stopwatch.Elapsed.TotalMilliseconds);
 
         return true;
     }
@@ -282,7 +282,7 @@ public unsafe class GreedyMesher9YByte
                 GenerateRight(chunk, ref meshMapping, rowRight, 31, z);
         }
 
-        //Console.WriteLine(stopwatch.Elapsed.TotalMilliseconds);
+        //PBGEngine.Log(stopwatch.Elapsed.TotalMilliseconds);
 
         return true;
     }
@@ -360,7 +360,7 @@ public unsafe class GreedyMesher9YByte
             for (int i = 0; i < iterations; i++)
                 benchmark.Mesh();
 
-            Console.WriteLine($"Completed {iterations} measured mesh iterations.");
+            PBGEngine.Log($"Completed {iterations} measured mesh iterations.");
         }
     }
 

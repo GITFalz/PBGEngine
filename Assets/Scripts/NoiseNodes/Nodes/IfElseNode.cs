@@ -106,10 +106,10 @@ namespace PBG.Assets.Scripts.NoiseNodes.Nodes
                 _ => Equal(a, b)
             };
 
-            Console.WriteLine("There are " + Expressions.Count + " expressions");
+            PBGEngine.Log("There are " + Expressions.Count + " expressions");
             foreach (var expr in Expressions)
             {
-                Console.WriteLine("expression: " + expr.Type);
+                PBGEngine.Log("expression: " + expr.Type);
             }
 
             return If(conditionVar, Block(Expressions));

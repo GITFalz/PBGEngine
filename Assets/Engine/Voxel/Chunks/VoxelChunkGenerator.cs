@@ -287,12 +287,12 @@ namespace PBG.Voxel
             vertexCount = vertCount;
 
 
-            //Console.WriteLine($"Setup:          {setupTime / (double)Stopwatch.Frequency:F6}s");
-            //Console.WriteLine($"Neighbour AO:   {neighbourTime / (double)Stopwatch.Frequency:F6}s");
-            //Console.WriteLine($"Face gen:       {faceTime / (double)Stopwatch.Frequency:F6}s");
-            //Console.WriteLine($"Internal faces: {internalFaceTime / (double)Stopwatch.Frequency:F6}s");
+            //PBGEngine.Log($"Setup:          {setupTime / (double)Stopwatch.Frequency:F6}s");
+            //PBGEngine.Log($"Neighbour AO:   {neighbourTime / (double)Stopwatch.Frequency:F6}s");
+            //PBGEngine.Log($"Face gen:       {faceTime / (double)Stopwatch.Frequency:F6}s");
+            //PBGEngine.Log($"Internal faces: {internalFaceTime / (double)Stopwatch.Frequency:F6}s");
             /*
-            Console.WriteLine($"Count: {count}, Total:          {sw.Elapsed.TotalSeconds:F6}s");
+            PBGEngine.Log($"Count: {count}, Total:          {sw.Elapsed.TotalSeconds:F6}s");
 
             VoxelRenderer.DebugAOMasks[chunk.RelativePosition] = bitMap;
             */

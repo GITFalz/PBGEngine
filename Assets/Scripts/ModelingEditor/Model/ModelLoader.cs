@@ -872,7 +872,7 @@ public static class ModelLoader
             }
             catch (Exception)
             {
-                Console.WriteLine("An error happened when loading the model: Getting vertices for the faces");
+                PBGEngine.Log("An error happened when loading the model: Getting vertices for the faces");
                 mesh.Unload();
                 return false;
             }
@@ -891,7 +891,7 @@ public static class ModelLoader
             }
             catch (Exception)
             {
-                Console.WriteLine("An error happened when loading the model: Getting edges for the faces");
+                PBGEngine.Log("An error happened when loading the model: Getting edges for the faces");
                 mesh.Unload();
                 return false;
             }

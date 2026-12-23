@@ -672,7 +672,7 @@ public unsafe static class ChunkGeneration
 
                     if (!scalarHandler.TryEnter())
                     {
-                        Console.WriteLine($"Chunk: {chunk.RelativePosition} failed");
+                        PBGEngine.Log($"Chunk: {chunk.RelativePosition} failed");
                         return false;
                     }
 
@@ -696,7 +696,7 @@ public unsafe static class ChunkGeneration
                     sw.Restart();
                     if (!scalarHandler.TryEnter())
                     {
-                        Console.WriteLine($"Chunk: {chunk.RelativePosition} failed");
+                        PBGEngine.Log($"Chunk: {chunk.RelativePosition} failed");
                         return false;
                     }
 

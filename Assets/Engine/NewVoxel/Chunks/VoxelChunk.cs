@@ -125,7 +125,7 @@ public unsafe class VoxelChunk : IDisposable
             MemoryHelper.Clear(EmptyMap[i], 32);
         }   
 
-        Console.WriteLine("KUSEFGIKSEGFIASGFIYSTGEF Created empty chunk");
+        PBGEngine.Log("KUSEFGIKSEGFIASGFIYSTGEF Created empty chunk");
 
         Empty = new();
     }

@@ -15,7 +15,7 @@ public static class ChunkMesher
 
         if (chunk.Blocks == null)
         {
-            Console.WriteLine("no blocks");
+            PBGEngine.Log("no blocks");
             return ChunkMeshingStatus.NoBlocks;
         }
 
@@ -72,12 +72,12 @@ public static class ChunkMesher
             }
             else
             {
-                Console.WriteLine("Couldn't find a available data pool");
+                PBGEngine.Log("Couldn't find a available data pool");
             }
         }
         catch (Exception e)
         {
-            Console.WriteLine(e.Message);
+            PBGEngine.Log(e.Message);
             throw;
         }
 

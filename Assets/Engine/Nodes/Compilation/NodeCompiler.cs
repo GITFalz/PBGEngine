@@ -71,7 +71,7 @@ public class NodeCompiler
     {
         if (inputToOutputConnections.TryGetValue(inputPointer, out var outputPointer))
         {
-            Enqueue(outputPointer.Node); Console.WriteLine("found connection: " + outputPointer);
+            Enqueue(outputPointer.Node); PBGEngine.Log("found connection: " + outputPointer);
         }
     }
 
@@ -85,7 +85,7 @@ public class NodeCompiler
                 return;
 
             var parentIndex = sortedIndices[parent];
-            var outputIndex = sortedIndices[outputPointer.Node]; Console.WriteLine(outputPointer + " " + parentIndex + " " + outputIndex);
+            var outputIndex = sortedIndices[outputPointer.Node]; PBGEngine.Log(outputPointer + " " + parentIndex + " " + outputIndex);
             
             if (outputIndex == -1 || parentIndex == -1)
                 return;
@@ -93,7 +93,7 @@ public class NodeCompiler
             // if the connected output node is executed after the parent scope, it needs to be reevaluated so it executes before
             if (outputIndex < parentIndex)
             {
-                Enqueue(outputPointer.Node); Console.WriteLine("happens too early");
+                Enqueue(outputPointer.Node); PBGEngine.Log("happens too early");
             }
 
             
@@ -107,11 +107,11 @@ public class NodeCompiler
             if (!TryDequeue(out var current))
                 continue;
 
-            MoveSorted(current); Console.WriteLine(current.ID + " " + current.Name);
+            MoveSorted(current); PBGEngine.Log(current.ID + " " + current.Name);
 
             if (current.ParentBlockNode != null)
             {
-                Enqueue(current.ParentBlockNode); Console.WriteLine("found parent: " + current.ParentBlockNode.ID + " " + current.ParentBlockNode.Name);
+                Enqueue(current.ParentBlockNode); PBGEngine.Log("found parent: " + current.ParentBlockNode.ID + " " + current.ParentBlockNode.Name);
             }
 
             var inputPointer = TNodeInput.New(current, -1); // index is not used to index array, -1 represent the flow connection point
@@ -168,7 +168,7 @@ public class NodeCompiler
         sortedMap = [];
         sortedIndices = [];
 
-        Console.WriteLine("---- SORTING NODES ----");
+        PBGEngine.Log("---- SORTING NODES ----");
 
         // enqueue output node before any other so they are sorted first
         foreach (var node in outputNodes) 
@@ -178,7 +178,7 @@ public class NodeCompiler
             Enqueue(node); 
 
         SortNodes(); 
-        Console.WriteLine("---- SEPARATION ----");
+        PBGEngine.Log("---- SEPARATION ----");
 
         int sortedIndex = 0;
         foreach (var node in linkedSorted)
@@ -198,16 +198,16 @@ public class NodeCompiler
 
             foreach (var input in node.Inputs)
             {
-                var inputPointer = TNodeInput.New(node, input.Index); Console.WriteLine(inputPointer);
+                var inputPointer = TNodeInput.New(node, input.Index); PBGEngine.Log(inputPointer);
                 CheckInputPointerOrder(inputPointer, node.ParentBlockNode, depth);
             }
         } 
-        Console.WriteLine("---- SEPARATION ----");
+        PBGEngine.Log("---- SEPARATION ----");
 
         // rerun the algorithm if the scope ordering found a node that happens before a parent scope
         SortNodes(); 
-        Console.WriteLine("---- END ----"); 
-        Console.WriteLine("---- SORTED NODES ----");
+        PBGEngine.Log("---- END ----"); 
+        PBGEngine.Log("---- SORTED NODES ----");
 
         sorted = [.. linkedSorted.Reverse()]; // reverse the so the node at index 0 is the first to execute
     }
@@ -279,7 +279,7 @@ public class NodeCompiler
 
                 continue;
             } 
-            Console.WriteLine("node: " + node.ID + " " + node.Name);
+            PBGEngine.Log("node: " + node.ID + " " + node.Name);
 
             NodeExpression[] inputExpressions = new NodeExpression[node.Inputs.Length];
             NodeExpression[] outputExpressions = new NodeExpression[node.Outputs.Length];
@@ -329,7 +329,7 @@ public class NodeCompiler
             for (int i = 0; i < node.Outputs.Length; i++)
             {
                 var output = node.Outputs[i];
-                var outputExpression = outputExpressions[i]; Console.WriteLine($"Output expression is: " + outputExpression.GetType().Name + " with type " + outputExpression);
+                var outputExpression = outputExpressions[i]; PBGEngine.Log($"Output expression is: " + outputExpression.GetType().Name + " with type " + outputExpression);
 
                 var outputPointer = TNodeOutput.New(node, output.Index);
 
@@ -359,12 +359,12 @@ public class NodeCompiler
                 }
                 else
                 {
-                    Console.WriteLine($"[Warning] : Output '{outputPointer}' already exists in variable pointer dictionnary");
+                    PBGEngine.Log($"[Warning] : Output '{outputPointer}' already exists in variable pointer dictionnary");
                 }
             }
         }
 
-        Console.WriteLine("---- BLOCK HANDLING ----");
+        PBGEngine.Log("---- BLOCK HANDLING ----");
 
         // When the default nodes are done compiling, we need to group them by their parent scopes
         for (int i = sorted.Count - 1; i >= 0; i--)
@@ -373,10 +373,10 @@ public class NodeCompiler
             if (!node.DefinitionType.HasFlag(NodeDefinitionType.Block))
                 continue;
 
-            Console.WriteLine(node.ID + " " + node.Name);
+            PBGEngine.Log(node.ID + " " + node.Name);
             if (!blockIndices.TryGetValue(node, out var index))
             {
-                Console.WriteLine("get index failed for block nodes");
+                PBGEngine.Log("get index failed for block nodes");
                 continue;
             }
 
@@ -388,17 +388,17 @@ public class NodeCompiler
             // Contrary to default nodes who can have both a call stage or a assignment stage, scopes only have a call stage
             for (int j = 0; j < node.Blocks.Length; j++)
             {
-                var blockPointer = TNodeBlock.New(node, j); Console.WriteLine(blockPointer);
+                var blockPointer = TNodeBlock.New(node, j); PBGEngine.Log(blockPointer);
                 if (blockData.TryGetValue(blockPointer, out var data))
                 {
-                    Console.WriteLine(data.variables.Count + " " + data.actions.Count);
+                    PBGEngine.Log(data.variables.Count + " " + data.actions.Count);
                     var block = NodeExpression.Block([.. data.variables], [.. data.actions]);
                     blockExpressions[j] = block;
                 }    
                 else
                 {
                     blockExpressions[j] = NodeExpression.Block();
-                    Console.WriteLine($"[Warning] : Could not find pointer '{blockPointer}' in block data dictionnary for node '{node.ID}'");
+                    PBGEngine.Log($"[Warning] : Could not find pointer '{blockPointer}' in block data dictionnary for node '{node.ID}'");
                 }
             }
 
@@ -435,13 +435,13 @@ public class NodeCompiler
         }
         catch (Exception ex)
         {
-            Console.WriteLine("Failed compilation with exception: " + ex);
+            PBGEngine.Log("Failed compilation with exception: " + ex);
         }
     }
 
     public void Print()
     {
-        Console.WriteLine(_nodeCompileContext);
+        PBGEngine.Log(_nodeCompileContext);
     }
 
     public string GetCode()

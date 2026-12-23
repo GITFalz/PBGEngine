@@ -178,7 +178,7 @@ public partial class StructureEditor : BaseStructureEditor
                     if (!AffectedChunks.ContainsKey(worldPosition) && Renderer.GetChunk(worldPosition, out var chunk))
                         AffectedChunks.Add(worldPosition, chunk);
 
-                    Console.WriteLine(block);
+                    PBGEngine.Log(block);
                 }
                 BlockPlacementPosition = hit.BlockPosition;
                 SelectedRegion = hit.Region;
@@ -219,7 +219,7 @@ public partial class StructureEditor : BaseStructureEditor
                 var rotation = Block.Rotation();
                 var definition = BlockData.BlockDefinitions[hit.Block.ID];
                 //BlockPlacement.Key((int)rotation, out var side, out var region, out var facing);
-                //Console.WriteLine($"[Info] : Looking at block '{definition.Name}' that is placed on side {side}, region {region} and facing {(BlockFacing)facing}");
+                //PBGEngine.Log($"[Info] : Looking at block '{definition.Name}' that is placed on side {side}, region {region} and facing {(BlockFacing)facing}");
             }
         }
         
@@ -513,7 +513,7 @@ public partial class StructureEditor : BaseStructureEditor
 
     public void GenerateStructure()
     {
-        Console.WriteLine("Generating structure");
+        PBGEngine.Log("Generating structure");
         if (BoundingBoxes.Count == 0)
             return;
 

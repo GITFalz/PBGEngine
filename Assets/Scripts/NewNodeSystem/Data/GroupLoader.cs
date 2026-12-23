@@ -26,7 +26,7 @@ public static class GroupLoader
         GroupsConfig? nodeConfig = JsonConvert.DeserializeObject<GroupsConfig>(json, jsonSettings);
         if (nodeConfig == null)
         {
-            Console.WriteLine("Something went wrong when loading the nodes");
+            PBGEngine.Log("Something went wrong when loading the nodes");
             return false;
         }
 

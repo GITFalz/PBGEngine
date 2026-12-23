@@ -201,7 +201,7 @@ public class PlayerController : ScriptingNode
 
                     World.SetBlock(hit.BlockPosition, hit.Block);
 
-                    Console.WriteLine($"Increased variant of block '{definition.Name}' to {variant}");
+                    PBGEngine.Log($"Increased variant of block '{definition.Name}' to {variant}");
                 }
 
                 if (Input.IsKeyPressed(Key.Down))
@@ -212,7 +212,7 @@ public class PlayerController : ScriptingNode
 
                     World.SetBlock(hit.BlockPosition, hit.Block);
 
-                    Console.WriteLine($"Decreased variant of block '{definition.Name}' to {variant}");
+                    PBGEngine.Log($"Decreased variant of block '{definition.Name}' to {variant}");
                 }
             }
 
@@ -231,7 +231,7 @@ public class PlayerController : ScriptingNode
                 var rotation = Block.Rotation();
                 var definition = BlockData.BlockDefinitions[hit.Block.ID];
                 //BlockPlacement.Key((int)rotation, out var side, out var region, out var facing);
-                //Console.WriteLine($"[Info] : Looking at block '{definition.Name}' that is placed on side {side}, region {region} and facing {(BlockFacing)facing}");
+                //PBGEngine.Log($"[Info] : Looking at block '{definition.Name}' that is placed on side {side}, region {region} and facing {(BlockFacing)facing}");
             }
         }
 
@@ -248,7 +248,7 @@ public class PlayerController : ScriptingNode
 
         if (Input.IsKeyPressed(Key.M))
         {
-            Console.WriteLine("Generating blocks");
+            PBGEngine.Log("Generating blocks");
             Info.GenerateBlocks();
         }
 

@@ -53,7 +53,7 @@ public class RiggingEditor : BaseEditor
     public override void Start()
     {
         Started = true;
-        Console.WriteLine("Start Rigging Editor");
+        PBGEngine.Log("Start Rigging Editor");
     }
 
     public override void Resize()
@@ -477,7 +477,7 @@ public class RiggingEditor : BaseEditor
             else
             {
                 _d_pressed = false;
-                Console.WriteLine("Added bone");
+                PBGEngine.Log("Added bone");
                 AddBone();
             }
         }

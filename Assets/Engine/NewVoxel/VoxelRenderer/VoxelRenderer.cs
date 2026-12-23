@@ -230,9 +230,9 @@ public unsafe partial class VoxelRenderer : ScriptingNode
                     catch (Exception ex)
                     {
                         DebugLog.Error(ex.Message);
-                        Console.WriteLine(ex);
+                        PBGEngine.Log(ex);
                     }
-                    //Console.WriteLine(sw.Elapsed.TotalMilliseconds + " ms");
+                    //PBGEngine.Log(sw.Elapsed.TotalMilliseconds + " ms");
                 })
                 .ContinueWith(task =>
                 {
@@ -250,7 +250,7 @@ public unsafe partial class VoxelRenderer : ScriptingNode
 
         if (GameTime.FpsUpdated)
         {
-            //Console.WriteLine(GameTime.Fps);
+            //PBGEngine.Log(GameTime.Fps);
             DataPool.EmptyCheck();
 
         }
@@ -908,9 +908,9 @@ public unsafe partial class VoxelRenderer : ScriptingNode
         }
         catch (Exception ex)
         {
-            Console.WriteLine($"Rendering thread {workerId} crashed");
+            PBGEngine.Log($"Rendering thread {workerId} crashed");
             RenderingThreadTimes[workerId] = -1;
-            Console.WriteLine(ex);
+            PBGEngine.Log(ex);
             throw;
         }
     }
@@ -1024,7 +1024,7 @@ public unsafe partial class VoxelRenderer : ScriptingNode
                 }
                 catch (OperationCanceledException)
                 {
-                    Console.WriteLine($"Rendering thread {workerId} signal crashed");
+                    PBGEngine.Log($"Rendering thread {workerId} signal crashed");
                     break;
                 }
 
@@ -1033,9 +1033,9 @@ public unsafe partial class VoxelRenderer : ScriptingNode
         }
         catch (Exception ex)
         {
-            Console.WriteLine($"Rendering thread {workerId} crashed");
+            PBGEngine.Log($"Rendering thread {workerId} crashed");
             RenderingThreadTimes[workerId] = -1;
-            Console.WriteLine(ex);
+            PBGEngine.Log(ex);
             throw;
         }
     }

@@ -459,7 +459,7 @@ public unsafe static class GreedyMesher6
                         }
                         catch (Exception)
                         {
-                            Console.WriteLine(block.BlockId() + " " + block.Definition().Name);
+                            PBGEngine.Log(block.BlockId() + " " + block.Definition().Name);
                             throw;
                         }
                     }

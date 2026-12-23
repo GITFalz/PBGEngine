@@ -115,7 +115,7 @@ public class DebugModule : IDisposable
                 offsetB.Y = gridCellSize.Y;
         }
 
-        Console.WriteLine(offsetA + " " + offsetB);
+        PBGEngine.Log(offsetA + " " + offsetB);
 
         for (float x = min.X + offsetA.X + offset.X; x <= max.X - offsetA.Y; x += gridCellSize.X)
         {
@@ -151,7 +151,7 @@ public class DebugModule : IDisposable
         GridVertexVBO = new([.. GridVertices]);
         GridColorVBO = new([.. GridColors]);
 
-        Console.WriteLine(GridVertices.Count + " " + GridColors.Count + " sgefsfsefsefssfefsfesfesf");
+        PBGEngine.Log(GridVertices.Count + " " + GridColors.Count + " sgefsfsefsefssfefsfesfesf");
         GridIBO = new([.. GridIndices]);
 
         GridBuffers = [GridVertexVBO.Buffer, GridColorVBO.Buffer];

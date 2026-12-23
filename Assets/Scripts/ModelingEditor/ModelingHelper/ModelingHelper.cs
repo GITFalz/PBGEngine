@@ -100,7 +100,7 @@ public static class ModelingHelper
         if (A.ShareTriangle(B, C))
             return;
 
-        Console.WriteLine("Generating new face");
+        PBGEngine.Log("Generating new face");
         
         Edge AB;
         Edge BC;

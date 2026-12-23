@@ -51,7 +51,7 @@ public class NodeExpressionConvert : NodeExpression
             var sourceInfo = _typeInfo[expression.ValueType];
             var targetInfo = _typeInfo[ValueType];
 
-            Console.WriteLine("Trying to convert from " + expression.ValueType + " to " + ValueType);
+            PBGEngine.Log("Trying to convert from " + expression.ValueType + " to " + ValueType);
 
             bool toInt = targetInfo.integer && !sourceInfo.integer;
             var expr = expression.GetExpression();

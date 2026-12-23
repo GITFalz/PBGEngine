@@ -230,11 +230,11 @@ public class StructureNodeManager : ScriptingNode
         bool succes = NodeManager.Load();
         if (succes)
         {
-            Console.WriteLine("Loaded file: " + filePath);
+            PBGEngine.Log("Loaded file: " + filePath);
         }
         else
         {
-            Console.WriteLine($"The file {fileName} failed to load");
+            PBGEngine.Log($"The file {fileName} failed to load");
         }
     }
 

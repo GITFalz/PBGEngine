@@ -400,7 +400,7 @@ public class DrawingPanel
         GL.Uniform1(PaintingLocation.Falloff, Falloff);
         GL.Uniform1(PaintingLocation.BrushStrength, BrushStrength);
 
-        //Console.WriteLine(point1 + " " + point2);
+        //PBGEngine.Log(point1 + " " + point2);
 
         _fbo.BindTexture(TextureUnit.Texture0);
         _vao.Bind();

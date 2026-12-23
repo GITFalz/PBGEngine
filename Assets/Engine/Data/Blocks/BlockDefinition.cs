@@ -41,7 +41,7 @@ public class BlockDefinition
         }
         catch
         {
-            Console.WriteLine($"[Error] : Block '{Name}' has a problem generating full block with index: '{rotation}'");
+            PBGEngine.Log($"[Error] : Block '{Name}' has a problem generating full block with index: '{rotation}'");
         }  
     }
 

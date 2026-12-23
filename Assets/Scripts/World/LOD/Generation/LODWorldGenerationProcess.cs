@@ -21,24 +21,24 @@ public class LODWorldGenerationProcess : ThreadProcess
         Stopwatch stopwatch = Stopwatch.StartNew();
         var result = NoiseNodeManager.RunLOD(this, _chunk.WorldPosition.Xz, _chunk, _chunk.Level);
         stopwatch.Stop();
-        //Console.WriteLine(stopwatch.ElapsedMilliseconds + " " + result);
+        //PBGEngine.Log(stopwatch.ElapsedMilliseconds + " " + result);
         return result;
     }
 
     public override void OnCompleteBase()
     {
-        //Console.WriteLine("Chunk " + _chunk.WorldPosition + " generation is " + Succeded);
+        //PBGEngine.Log("Chunk " + _chunk.WorldPosition + " generation is " + Succeded);
         if (Succeded)
         {
             _chunk.Status = ChunkStatus.Generated;
             if (_chunk.HasSolidBlocks())
             {
-                //Console.WriteLine("Chunk " + _chunk.WorldPosition + " has blocks and is now being generated");
+                //PBGEngine.Log("Chunk " + _chunk.WorldPosition + " has blocks and is now being generated");
                 _renderer.RenderingQueue.AddLast(_chunk);
             }
             else
             {
-                //Console.WriteLine("no blocks");
+                //PBGEngine.Log("no blocks");
             }
         }
     }

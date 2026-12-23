@@ -57,14 +57,14 @@ public static partial class EditorHelper
 
         if (type.IsClass)
         {
-            SerializeClass(json, value);
+            //SerializeClass(json, value);
             return;
         }
 
         if (type.IsValueType)
         {
-            Console.WriteLine($"[INFO] : Value is a value type called '{type.FullName}'");
-            json.Serialize("type", type.FullName);
+            PBGEngine.Log($"[INFO] : Value is a value type called '{type.FullName}'");
+            //json.Serialize("type", type.FullName);
             return;
         }
     }
@@ -107,7 +107,7 @@ public static partial class EditorHelper
             }
             catch
             {
-                Console.WriteLine($"[ERROR] : Property '{p.Name}' in class '{type.FullName}'");
+                PBGEngine.Log($"[ERROR] : Property '{p.Name}' in class '{type.FullName}'");
                 throw;
             }
         });
@@ -134,13 +134,13 @@ public static partial class EditorHelper
     {
         if (!Scene.CurrentScene.GetNode(nodePath, out var node))
         {
-            Console.WriteLine($"[WARNING] : Could not find node at path '{nodePath}'");
+            PBGEngine.Log($"[WARNING] : Could not find node at path '{nodePath}'");
             return "";
         }
 
         if (!node.TryGetComponent(componentId, out var component))
         {
-            Console.WriteLine($"[WARNING] : Could not find component with id '{componentId}'");
+            PBGEngine.Log($"[WARNING] : Could not find component with id '{componentId}'");
             return "";
         }
 
@@ -151,7 +151,7 @@ public static partial class EditorHelper
     {
         if (!Scene.CurrentScene.GetNode(nodePath, out var node))
         {
-            Console.WriteLine($"[WARNING] : Could not find node at path '{nodePath}'");
+            PBGEngine.Log($"[WARNING] : Could not find node at path '{nodePath}'");
             return "";
         }
 
@@ -164,12 +164,12 @@ public static partial class EditorHelper
 
     public static string GetComponentFieldInfo(string data)
     {
-        Console.WriteLine(data);
+        PBGEngine.Log(data);
 
         var path = JsonHelper.Parse<ComponentFieldJson>(data);
         if (path == null)
         {
-            Console.WriteLine($"[WARNING] : Failed to parse json as ComponentFieldJson");
+            PBGEngine.Log($"[WARNING] : Failed to parse json as ComponentFieldJson");
             return "";
         }
 
@@ -181,7 +181,7 @@ public static partial class EditorHelper
         }
         catch (Exception ex)
         {
-            Console.WriteLine($"[ERROR] : An error occured with exception: {ex}");
+            PBGEngine.Log($"[ERROR] : An error occured with exception: {ex}");
             return "";
         }
 
@@ -198,25 +198,25 @@ public static partial class EditorHelper
         {
             if (Path == null || !Scene.CurrentScene.GetNode(Path, out var node))
             {
-                Console.WriteLine($"[WARNING] : Could not find node at path '{Path}'");
+                PBGEngine.Log($"[WARNING] : Could not find node at path '{Path}'");
                 return false;
             }
 
             if (ID == null)
             {
-                Console.WriteLine($"[WARNING] : Component id is null");
+                PBGEngine.Log($"[WARNING] : Component id is null");
                 return false;
             }
 
             if (!node.TryGetComponent(ID.Value, out var component))
             {
-                Console.WriteLine($"[WARNING] : Could not find component with id '{ID}'");
+                PBGEngine.Log($"[WARNING] : Could not find component with id '{ID}'");
                 return false;
             }
 
             if (In == null)
             {
-                Console.WriteLine($"[WARNING] : No path was found");
+                PBGEngine.Log($"[WARNING] : No path was found");
                 return false;
             }
 
@@ -233,10 +233,10 @@ public static partial class EditorHelper
 
         public bool GetFieldInfo(JsonHelper json, object parentInstance)
         {
-            Console.WriteLine(Name + " " + parentInstance.GetType().FullName);
+            PBGEngine.Log(Name + " " + parentInstance.GetType().FullName);
             if (Name == null)
             {
-                Console.WriteLine("[WARNING] : No name");
+                PBGEngine.Log("[WARNING] : No name");
                 return false;
             }
 
@@ -247,14 +247,14 @@ public static partial class EditorHelper
             {
                 if (parentInstance is not System.Collections.IList list)
                 {
-                    Console.WriteLine($"[WARNING] : An index was used to get info but parent isn't an array");
+                    PBGEngine.Log($"[WARNING] : An index was used to get info but parent isn't an array");
                     return false;
                 }
 
                 int index = Index.Value;
                 if (index < 0 || index >= list.Count)
                 {
-                    Console.WriteLine($"[WARNING] : Index is out of bounds '{Index}' -> '{list.Count}'");
+                    PBGEngine.Log($"[WARNING] : Index is out of bounds '{Index}' -> '{list.Count}'");
                     return false;
                 }
 
@@ -265,14 +265,14 @@ public static partial class EditorHelper
             var field = parentType.GetField(Name, BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance);
             if (field == null)
             {
-                Console.WriteLine($"[WARNING] : No field with name '{Name}'");
+                PBGEngine.Log($"[WARNING] : No field with name '{Name}'");
                 return false;
             }
 
             var value = field.GetValue(parentInstance);
             if (value == null)
             {
-                Console.WriteLine($"[WARNING] : Field '{Name}' has no value");
+                PBGEngine.Log($"[WARNING] : Field '{Name}' has no value");
                 json.Serialize("value");
                 return true;
             }
@@ -294,7 +294,7 @@ public static partial class EditorHelper
                 return;
 
             var type = obj.GetType();
-            Console.WriteLine("Serializing object: " + type.FullName);
+            PBGEngine.Log("Serializing object: " + type.FullName);
 
             if (In == null)
             {

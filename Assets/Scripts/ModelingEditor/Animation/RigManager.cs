@@ -91,7 +91,7 @@ public static class RigManager
 
     private static void SaveRig(Rig rig, string path)
     {
-        Console.WriteLine($"Saving {rig.Bones.Count} from rig {rig.Name} to {path}");
+        PBGEngine.Log($"Saving {rig.Bones.Count} from rig {rig.Name} to {path}");
         List<string> lines = [rig.Bones.Count.ToString()];
 
         foreach (var (name, bone) in rig.Bones)
@@ -143,7 +143,7 @@ public static class RigManager
         rig = null;
         if (!path.EndsWith(".rig"))
         {
-            Console.WriteLine("Failed to load rig at path: '" + path + "'");
+            PBGEngine.Log("Failed to load rig at path: '" + path + "'");
             return false;
         }
 
@@ -157,14 +157,14 @@ public static class RigManager
         string[] lines = File.ReadAllLines(path);
         if (lines.Length == 0)
         {
-            Console.WriteLine($"Rig file is empty at path: '{path}'");
+            PBGEngine.Log($"Rig file is empty at path: '{path}'");
             return false;
         }
 
         int count = Parse.Int.Parse(lines[0]);
         if (count == 0)
         {
-            Console.WriteLine($"Rig file has no bones at path: '{path}'");
+            PBGEngine.Log($"Rig file has no bones at path: '{path}'");
             return false;
         }
 
@@ -182,7 +182,7 @@ public static class RigManager
             string[] values = lines[i].Split(' ');
             if (values.Length != 2)
             {
-                Console.WriteLine("Invalid bone name at line " + i);
+                PBGEngine.Log("Invalid bone name at line " + i);
                 return false;
             }
             boneName = values[1];
@@ -190,7 +190,7 @@ public static class RigManager
             values = lines[i + 1].Split(' ');
             if (values.Length != 2)
             {
-                Console.WriteLine("Invalid parent name at line " + (i + 1));
+                PBGEngine.Log("Invalid parent name at line " + (i + 1));
                 return false;
             }
             parentName = values[1];
@@ -198,7 +198,7 @@ public static class RigManager
             values = lines[i + 2].Split(' ');
             if (values.Length != 4)
             {
-                Console.WriteLine("Invalid position at line " + (i + 2));
+                PBGEngine.Log("Invalid position at line " + (i + 2));
                 return false;
             }
             position = new Vector3(
@@ -210,7 +210,7 @@ public static class RigManager
             values = lines[i + 3].Split(' ');
             if (values.Length != 5)
             {
-                Console.WriteLine("Invalid rotation at line " + (i + 3));
+                PBGEngine.Log("Invalid rotation at line " + (i + 3));
                 return false;
             }
             rotation = new Quaternion(
@@ -223,7 +223,7 @@ public static class RigManager
             values = lines[i + 4].Split(' ');
             if (values.Length != 4)
             {
-                Console.WriteLine("Invalid scale at line " + (i + 4));
+                PBGEngine.Log("Invalid scale at line " + (i + 4));
                 return false;
             }
 
@@ -254,7 +254,7 @@ public static class RigManager
             {
                 if (!bones.TryGetValue(parentName, out Bone? parent))
                 {
-                    Console.WriteLine("Parent bone not found: " + parentName + " at line " + (i + 1));
+                    PBGEngine.Log("Parent bone not found: " + parentName + " at line " + (i + 1));
                     return false;
                 }
 

@@ -42,7 +42,7 @@ public class ModelingEditor : BaseEditor
 
     public override void Start()
     {
-        Console.WriteLine("Start Modeling Editor");
+        PBGEngine.Log("Start Modeling Editor");
 
         CurrentMode.Start();
 
@@ -66,7 +66,7 @@ public class ModelingEditor : BaseEditor
 
     public override void Awake()
     {
-        Console.WriteLine("Awake Modeling Editor");
+        PBGEngine.Log("Awake Modeling Editor");
 
         SelectionMode.Resize();
         EditingMode.Resize();
@@ -349,7 +349,7 @@ public class ModelingEditor : BaseEditor
             File.Delete(path);
             Editor.MeshSaveNames.RemoveAt(0);
         }
-        Console.WriteLine("Stashing mesh");
+        PBGEngine.Log("Stashing mesh");
         Editor.MeshSaveNames.Add(fileName);
         Model.Mesh.SaveModel(fileName, folderPath);
         */
@@ -375,12 +375,12 @@ public class ModelingEditor : BaseEditor
         string name = Editor.MeshSaveNames[^1];
         string path = Path.Combine(Path.Combine(Game.undoModelPath, Editor.currentModelName), $"{name}.model");
 
-        Console.WriteLine(path);
+        PBGEngine.Log(path);
 
         if (!File.Exists(path))
             return;
 
-        Console.WriteLine("Getting last mesh");
+        PBGEngine.Log("Getting last mesh");
         
         Editor.MeshSaveNames.RemoveAt(Editor.MeshSaveNames.Count - 1);
         Model.Mesh.LoadModel(name, Path.Combine(Game.undoModelPath, Editor.currentModelName));

@@ -72,7 +72,7 @@ public class WeaponItemData : ItemData
     {
         if (RemoveBlock(PlayerData.LookingAtBlockPosition, out Block swappedBlock) && BlockManager.GetBlock(swappedBlock.BlockId(), out var block))
         {
-            Console.WriteLine($"Swapped {block}");
+            PBGEngine.Log($"Swapped {block}");
             PlayerInventoryManager.AddBlock(block);
         }
     }

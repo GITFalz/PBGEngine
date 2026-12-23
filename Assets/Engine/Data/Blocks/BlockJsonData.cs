@@ -95,7 +95,7 @@ public partial class BlockJSON
 
             FaceIndex = new(PreVoxelFaceDatas.Count);
 
-            //Console.WriteLine($"Variant: {i}");
+            //PBGEngine.Log($"Variant: {i}");
 
             // Generate the geometry for this variant
             variant.GenerateGeometry(definition, this, Geometry, i);
@@ -494,7 +494,7 @@ public class VariantJSON
         BlockJSON.PreGeometryIndices.Add(BlockJSON.GeometryIndex);
 
 
-        //Console.WriteLine(definition.Name + " " + side + " " + A + " " + B + " " + C + " " + D);
+        //PBGEngine.Log(definition.Name + " " + side + " " + A + " " + B + " " + C + " " + D);
 
 
 

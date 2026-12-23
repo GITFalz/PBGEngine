@@ -380,7 +380,7 @@ namespace PBG.NewVoxel
                     for (int z = min.Z; z <= max.Z; z++)
                         blocks.Add(new Vector3i(x, y, z));
 
-            Console.WriteLine($"GetNewBlockPositions: {min} - {max} - {blocks.Count}");
+            PBGEngine.Log($"GetNewBlockPositions: {min} - {max} - {blocks.Count}");
 
             return blocks;
         }

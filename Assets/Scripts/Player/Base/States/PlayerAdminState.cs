@@ -10,7 +10,7 @@ public class PlayerAdminState : PlayerBaseState
 
     public override void Start()
     {
-        Console.WriteLine("Enter Player Admin State");
+        PBGEngine.Log("Enter Player Admin State");
     }
 
     public override void Update()

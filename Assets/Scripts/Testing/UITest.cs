@@ -1,14 +1,18 @@
 using PBG;
 using PBG.Core;
 using PBG.Data;
+using PBG.Debug;
+using PBG.Files;
 using PBG.Font;
 using PBG.Graphics;
 using PBG.MathLibrary;
 using PBG.NewUI;
 using PBG.Serialization;
+using Silk.NET.Vulkan;
 using static PBG.NewUI.Styles;
 
 [Restricted]
+[InternalSystemInit(InitPriority.Shader)]
 public class UITest : ScriptingNode
 {
     [Expose]
@@ -74,6 +78,63 @@ public class UITest : ScriptingNode
     public static readonly Color WeaponFront   = new("#C9A24B");
     public static readonly Color WeaponSide    = new("#A98733");
 
+    public LineDraw LineDraw = new();
+    public PointDraw PointDraw = new();
+
+
+    public static Shader Shader;
+    public static Descriptor Descriptor;
+    public static int Model;
+    public static int Projection;
+    public static int Size;
+    public static int Uv;
+
+
+    public Vector4 Uvs = Vector4.Zero;
+
+
+    public static void Init()
+    {
+        ShaderInfo info = new()
+        {
+            VertexShaderFile = "msdf".P() / "msdf_test.vert",
+            FragmentShaderFile = "msdf".P() / "msdf_test.frag"
+        };
+
+        info.ColorBlendAttachment.ColorWriteMask = ColorComponentFlags.RBit | ColorComponentFlags.GBit | ColorComponentFlags.BBit | ColorComponentFlags.ABit;
+        info.ColorBlendAttachment.BlendEnable = true;
+        info.ColorBlendAttachment.SrcColorBlendFactor = BlendFactor.SrcAlpha;
+        info.ColorBlendAttachment.DstColorBlendFactor = BlendFactor.OneMinusSrcAlpha;
+        info.ColorBlendAttachment.ColorBlendOp = BlendOp.Add;
+        info.ColorBlendAttachment.SrcAlphaBlendFactor = BlendFactor.One;
+        info.ColorBlendAttachment.DstAlphaBlendFactor = BlendFactor.OneMinusSrcAlpha;
+        info.ColorBlendAttachment.AlphaBlendOp = BlendOp.Add;
+
+        info.Rasterizer.CullMode = CullModeFlags.BackBit;
+
+        Shader = new(info);
+
+        Shader.Compile();
+
+        Model = Shader.GetLocation("ubo.model");
+        Projection = Shader.GetLocation("ubo.projection");
+        Size = Shader.GetLocation("ubo.size");
+        Uv = Shader.GetLocation("ubo.uv");
+
+        Descriptor = Shader.GetDescriptorSet();
+
+
+    }
+
+
+    [Expose]
+    public void RecompileShader()
+    {
+        GFX.DeviceWaitIdle();
+        Shader.RenewDescriptors();
+    }
+
+    
     void Start()
     {
         Controller = Transform.GetComponent<UIController>();
@@ -90,38 +151,35 @@ public class UITest : ScriptingNode
         */ 
 
         var background = new UICol().Wpc(100).Hpc(100).Color(Window)[
-            /*new UIHCol().Wpc(100, -10).Wpx(100).Hpx(40).Top(5).MiddleCenter().Gap(10).Color(Panel).Corner(10)[
+            new UICol().Top(5).MiddleCenter().Padding(5).FitChildren().Gap(10).Color(Panel).Corner(10)[
                 new UIText("PBG EDITOR")
                 //new UIImg().Wpx(50).Hpx(30).Left(5).Middle().Corner(5).Color(Raised)
-            ]*/
-            new UICol().MiddleCenter().FitChildren().Padding(5).Color(Panel).Corner(10).Out(out var textCollection)
+            ]/*,
+            new UICol().MiddleCenter().FitChildren().Padding(5).Color(Panel).Corner(10).Out(out var textCollection).SetOnHold(col =>
+            {
+                if (!Input.MouseMoved)
+                    return;
+
+                col.OffsetX += Input.MouseDelta.X;
+                col.OffsetY += Input.MouseDelta.Y;
+
+                col.UpdatePosition();
+                col.AbortInteractions();
+            })*/
         ];
 
-        PString mainPath = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
-
-        string openSansPath = mainPath / "OpenSans" / "OpenSans-Bold.ttf";
-
-        var parser = new FontParser(openSansPath);
-        parser.Parse();
-
-        Vector2 previous = Vector2.Zero;
-
-        for (int i = 0; i < parser.XCoords.Length; i++)
+        if (UIController.DefaultFont.CMap.TryGetValue('A', out var index))
         {
-            float x = parser.XCoords[i];
-            float y = parser.YCoords[i];
-
-            float scale = 0.1f;
-
-            Vector2 current = previous + new Vector2(x * scale, y * scale);
-
-            var element = new UIImg().Wpx(5).Hpx(5).Color(Accent).Left(current.X).Top(current.Y);
-            textCollection.Add(element);
-
-            previous = current;
+            var glyphData = UIController.DefaultFont.GlyphDatas[index];
+            Uvs = new(glyphData.UvMinX, glyphData.UvMaxX, glyphData.UvMinY, glyphData.UvMaxY);
         }
 
-        Controller.Add(background);
+        //LineDraw.Generate();
+        //PointDraw.Generate();
+
+        //Controller.Add(background);
+
+        Descriptor.BindTexture(UIController.GlyphTexture, 1);
     }
 
     void Update()
@@ -130,6 +188,35 @@ public class UITest : ScriptingNode
         {
             //_fps.UpdateText("FPS: " + GameTime.Fps);
         }
+
+        if (Input.IsMouseDown(MouseButton.Left))
+        {
+            LineDraw.Position += Input.MouseDelta;
+            PointDraw.Position += Input.MouseDelta;
+        }
+
+        if (Input.ScrollDelta.Y != 0)
+        {
+            float scale = Mathf.Clampy(LineDraw.Scale + Input.ScrollDelta.Y * LineDraw.Scale * 0.1f, 0.2f, 10f);
+            LineDraw.Scale = scale;
+            PointDraw.Scale = scale;
+        }
+    }
+
+    void Render()
+    {
+        Matrix4 model = Matrix4.Identity;
+        Matrix4 projection = Matrix4.CreateOrthographicOffCenter(0, GameWindow.Width, 0, GameWindow.Height, -2, 2);
+
+        Shader.Bind();
+        Descriptor.Bind();
+
+        Descriptor.UniformMatrix4(Model, model);
+        Descriptor.UniformMatrix4(Projection, projection);
+        Descriptor.Uniform2(Size, new Vector2(330, 550));
+        Descriptor.Uniform4(Uv, Uvs);
+
+        GFX.Draw(6, 1, 0, 0);
     }
     
     [Expose]

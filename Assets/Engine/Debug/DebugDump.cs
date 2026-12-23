@@ -22,7 +22,7 @@ public static class DebugDump
         }
 
         File.WriteAllText(path, sb.ToString());
-        Console.WriteLine($"[DebugDump] Wrote {i} entries to {path}");
+        PBGEngine.Log($"[DebugDump] Wrote {i} entries to {path}");
     }
 
     private static string Dump(object obj)

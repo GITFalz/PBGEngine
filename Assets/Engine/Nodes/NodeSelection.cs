@@ -60,12 +60,12 @@ public class NodeSelection(NodeModule nodeModule) : ScriptingNode
             if (data.Template != null)
             {
                 // Leaf node
-                Console.WriteLine($"{prefix}• {name}  →  {data.Template.Name}");
+                PBGEngine.Log($"{prefix}• {name}  →  {data.Template.Name}");
             }
             else
             {
                 // Section / category
-                Console.WriteLine($"{prefix}[{name}]");
+                PBGEngine.Log($"{prefix}[{name}]");
             }
 
             // Recurse into children

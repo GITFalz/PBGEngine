@@ -58,7 +58,7 @@ public class LookupClassJson
 
     private static int Warn(string msg)
     {
-        Console.WriteLine($"[WARNING] : {msg}");
+        PBGEngine.Log($"[WARNING] : {msg}");
         return -1;
     }  
 }
@@ -153,7 +153,7 @@ public class LookupMemberJson
 
     private static bool Warn(string msg)
     {
-        Console.WriteLine($"[WARNING] : {msg}");
+        PBGEngine.Log($"[WARNING] : {msg}");
         return false;
     }  
 }

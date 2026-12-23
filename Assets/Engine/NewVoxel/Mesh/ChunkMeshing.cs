@@ -41,7 +41,7 @@ public static class ChunkMesher
         }
         catch (Exception ex)
         {
-            Console.WriteLine(ex);
+            PBGEngine.Log(ex);
             throw;
         }
         return ChunkMeshingStatus.Succeded;
@@ -66,7 +66,7 @@ public static class ChunkMesher
         }
         catch (Exception ex)
         {
-            Console.WriteLine(ex);
+            PBGEngine.Log(ex);
             throw;
         }
         return ChunkMeshingStatus.Succeded;
@@ -75,7 +75,7 @@ public static class ChunkMesher
     
     public static void UploadChunk(VoxelChunkData chunkData)
     {
-        //Console.WriteLine("Uploading");
+        //PBGEngine.Log("Uploading");
         var chunk = chunkData.Chunk;
         var renderer = chunk.Renderer;
         var VertexCount = chunkData.VertexData.Length;
@@ -103,12 +103,12 @@ public static class ChunkMesher
             }
             else
             {
-                Console.WriteLine("Couldn't find a available data pool");
+                PBGEngine.Log("Couldn't find a available data pool");
             }
         }
         catch (Exception e)
         {
-            Console.WriteLine(e.Message);
+            PBGEngine.Log(e.Message);
             throw;
         }
 

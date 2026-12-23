@@ -27,7 +27,7 @@ public unsafe static class GreedyMesher1
 
         //VoxelChunkMesher.GetVector256BitMap2(blocks, ref neighbours, workerId);
 
-        //Console.WriteLine(time + " " + sw.Elapsed.TotalMilliseconds);
+        //PBGEngine.Log(time + " " + sw.Elapsed.TotalMilliseconds);
 
         //var meshData = VoxelChunkMesher.GetMeshData(workerId);
 

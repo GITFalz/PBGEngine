@@ -279,7 +279,7 @@ public class NodeSelector : ScriptingNode
 
                     if (!GroupLoader.Load(file, settings, out var data))
                     {
-                        Console.WriteLine($"[Warning] : Failed to load group at {file}");
+                        PBGEngine.Log($"[Warning] : Failed to load group at {file}");
                         return;
                     }
 

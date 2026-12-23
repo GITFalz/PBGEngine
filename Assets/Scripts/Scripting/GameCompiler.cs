@@ -591,16 +591,16 @@ public struct CompileData
     }
     public void Print()
     {
-        Console.WriteLine("\n--- Compiler Log ---");
+        PBGEngine.Log("\n--- Compiler Log ---");
         foreach (var line in AnalysisLog)
         {
-            Console.WriteLine(line.Line);
+            PBGEngine.Log(line.Line);
         }
         foreach (var line in ErrorLog)
-        {
-            Console.WriteLine(line.Line);
+        { 
+            PBGEngine.Log(line.Line);
         }
-        Console.WriteLine();
+        PBGEngine.Log();
     }
 }
 

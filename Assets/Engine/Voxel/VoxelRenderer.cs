@@ -561,7 +561,7 @@ namespace PBG.Voxel
             Vector3i relative = VoxelData.BlockToRelative(blockPosition);
             chunk.Set(relative, block);
 
-            //Console.WriteLine("Set block at " + blockPosition + " to " + block + " in chunk " + chunk.RelativePosition + " at relative " + relative);
+            //PBGEngine.Log("Set block at " + blockPosition + " to " + block + " in chunk " + chunk.RelativePosition + " at relative " + relative);
 
             int oX = ((relative.X & 3) >> 1) * 2 - 1;
             int oY = ((relative.Y & 3) >> 1) * 2 - 1;
@@ -861,7 +861,7 @@ namespace PBG.Voxel
 
                 if (GameTime.FpsUpdated)
                 {
-                    Console.WriteLine(
+                    PBGEngine.Log(
                     $"Gen: {GeneratedThisSecond} | " +
                     $"GenQueue size: {GenerationQueue.Count} | " +
                     $"RenderQueue size: {RenderingQueue.Count}");
@@ -1069,7 +1069,7 @@ namespace PBG.Voxel
             }
             */
 
-            //Console.WriteLine("Render time 2: " + stopwatch.Elapsed.TotalMicroseconds + " µs");
+            //PBGEngine.Log("Render time 2: " + stopwatch.Elapsed.TotalMicroseconds + " µs");
 
             _oldVisibleChunkCount = VisibleChunks.Count;
             _oldCameraPosition = Camera.Position;
@@ -1139,8 +1139,8 @@ namespace PBG.Voxel
 
         public void Clear()
         {
-            Console.WriteLine("Clearing voxel renderer");
-            Console.WriteLine("--- Before ---");
+            PBGEngine.Log("Clearing voxel renderer");
+            PBGEngine.Log("--- Before ---");
             //BufferBase.PrintBufferCount();
 
             TaskPool.Clear();
@@ -1163,7 +1163,7 @@ namespace PBG.Voxel
             CacheManager.Clear();
             DataPool.Dispose();
 
-            Console.WriteLine("--- After ---");
+            PBGEngine.Log("--- After ---");
             //BufferBase.PrintBufferCount();
         }
 

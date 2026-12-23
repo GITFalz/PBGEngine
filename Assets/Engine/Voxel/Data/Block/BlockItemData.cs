@@ -28,7 +28,7 @@ public class BlockItemData : ItemData
 
         if (indices.Count == 0 || vertices.Count == 0)
         {
-            Console.WriteLine("[Warning] : Block with no indices");
+            PBGEngine.Log("[Warning] : Block with no indices");
             return;
         }
 
@@ -92,7 +92,7 @@ public class BlockItemData : ItemData
     {
         if (RemoveBlock(PlayerData.LookingAtBlockPosition, out Block swappedBlock) && BlockManager.GetBlock(swappedBlock.BlockId(), out var block))
         {
-            Console.WriteLine($"Swapped {block}");
+            PBGEngine.Log($"Swapped {block}");
             PlayerInventoryManager.AddBlock(block);
         }
     }

@@ -137,7 +137,7 @@ public class NormalizedBoneAnimation
         }
         catch (IndexOutOfRangeException)
         {
-            Console.WriteLine($"Error: Invalid keyframe indices {a}, {b} in NormalizedBoneAnimation.");
+            PBGEngine.Log($"Error: Invalid keyframe indices {a}, {b} in NormalizedBoneAnimation.");
             return (new GlobalKeyframe(), new GlobalKeyframe());
         }
     }

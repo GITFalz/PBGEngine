@@ -20,7 +20,7 @@ public class MainMenu : ScriptingNode
 
     void Start()
     {
-        Console.WriteLine("Hello?");
+        PBGEngine.Log("Hello?");
         var controller = Transform.GetComponent<UIController>();
         controller.AddElement(mainMenuUI);
     }
@@ -60,7 +60,7 @@ public class MainMenuUI : UIScript
             ],
             new UICol("modeling-button", w_[200], h_[50], light_round_g_[50], slice_100, top_left, hover_scale_duration_[0.7f], hover_scale_[1.2f], hover_scale_easeout)
                 .OnClick(_ => {
-                    Console.WriteLine("Loading Modeling Editor...");
+                    PBGEngine.Log("Loading Modeling Editor...");
                     Scene.LoadScene("ModelingEditor");
                 })[
                 new UIText("MODELING", fs_[2], middle_center)

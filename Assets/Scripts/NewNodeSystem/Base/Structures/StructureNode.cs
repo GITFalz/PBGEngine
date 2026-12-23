@@ -57,7 +57,7 @@ public class StructureNode : NodeBase
     public StructurePlacementNode GenerateNoiseNode(NoiseValue[] variables, ref int index, int indexOffset = 0)
     {
 #if MYDEBUG
-        Console.WriteLine($"[Node] : Generating noise node for node '{GetType().Name}'");
+        PBGEngine.Log($"[Node] : Generating noise node for node '{GetType().Name}'");
 #endif
         List<GetterValue> getters = [];
 
@@ -81,7 +81,7 @@ public class StructureNode : NodeBase
             {
                 getter = new GetterValue(variables, input.Input.Output.Index + indexOffset);
 #if MYDEBUG
-                Console.WriteLine($"[Node] : Getter value is variable with index: {input.Input.Output.Index + indexOffset}");
+                PBGEngine.Log($"[Node] : Getter value is variable with index: {input.Input.Output.Index + indexOffset}");
 #endif
             }
             getters.Add(getter);

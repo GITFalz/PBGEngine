@@ -82,7 +82,7 @@ namespace PBG.Assets.Scripts.NoiseNodes
         {
             /*
             if (process.ThreadIndex == 0)
-                Console.WriteLine("===== START NODE PROFILING =====");
+                PBGEngine.Log("===== START NODE PROFILING =====");
 
             NoiseNodeManager manager = Managers[process.ThreadIndex];
 
@@ -119,17 +119,17 @@ namespace PBG.Assets.Scripts.NoiseNodes
 
             if (process.ThreadIndex == 0)
             {
-                Console.WriteLine("---- NODE PROFILING RESULTS ----");
+                PBGEngine.Log("---- NODE PROFILING RESULTS ----");
                 foreach (var kvp in timings)
                 {
                     string name = kvp.Key;
                     double total = kvp.Value.totalMs;
                     int count = kvp.Value.count;
                     double avg = count > 0 ? total / count : 0.0;
-                    Console.WriteLine($"{name} | Total: {total:F4}ms | Count: {count} | Avg: {avg:F6}ms");
+                    PBGEngine.Log($"{name} | Total: {total:F4}ms | Count: {count} | Avg: {avg:F6}ms");
                 }
-                Console.WriteLine($"==== TOTAL CHUNK TIME: {totalStopwatch.Elapsed.TotalMilliseconds:F4}ms ====");
-                Console.WriteLine("===== END NODE PROFILING =====");
+                PBGEngine.Log($"==== TOTAL CHUNK TIME: {totalStopwatch.Elapsed.TotalMilliseconds:F4}ms ====");
+                PBGEngine.Log("===== END NODE PROFILING =====");
             }
             */
 
@@ -185,7 +185,7 @@ namespace PBG.Assets.Scripts.NoiseNodes
             var loader = new NodeLoader(settings);
             if (!loader.Load(path, out var collection))
             {
-                Console.WriteLine("[Error] : Noise file not found at path: " + path);
+                PBGEngine.Log("[Error] : Noise file not found at path: " + path);
                 return;
             }
 
@@ -332,26 +332,26 @@ namespace PBG.Assets.Scripts.NoiseNodes
 
 
             // Print declared variables
-            Console.WriteLine("Variables:");
+            PBGEngine.Log("Variables:");
             foreach (var v in blockExpr.Variables)
-                Console.WriteLine("  " + v.Name + " : " + v.Type);
+                PBGEngine.Log("  " + v.Name + " : " + v.Type);
 
             // Print expressions (assignments and final result)
-            Console.WriteLine("Expressions:");
+            PBGEngine.Log("Expressions:");
             foreach (var e in blockExpr.Expressions)
-                Console.WriteLine(ExpressionToCode(e));
+                PBGEngine.Log(ExpressionToCode(e));
 
-            Console.WriteLine(terrainBlock.ToString());
-            Console.WriteLine("-----------------------------------");
+            PBGEngine.Log(terrainBlock.ToString());
+            PBGEngine.Log("-----------------------------------");
             */
 
             _basicAction = basicLambda.Compile();
             _terrainAction = terrainLambda.Compile();
 
             NoiseValue[] variables = [.. Enumerable.Repeat(NoiseValue.Default, outputCount)];
-            Console.WriteLine("There are " + outputCount + " variables");
+            PBGEngine.Log("There are " + outputCount + " variables");
 
-            Console.WriteLine("Node tree has " + nodeTree.Count + " nodes");
+            PBGEngine.Log("Node tree has " + nodeTree.Count + " nodes");
 
             /*
             int index = 0;
@@ -365,7 +365,7 @@ namespace PBG.Assets.Scripts.NoiseNodes
             */
 
 #if MYDEBUG
-            Console.WriteLine($"[Loading] : Base manager has {baseManager.ActionMap.Count} actions");
+            PBGEngine.Log($"[Loading] : Base manager has {baseManager.ActionMap.Count} actions");
 #endif
             PopulateManagers(TaskPool.ThreadCount);
         }
@@ -381,7 +381,7 @@ namespace PBG.Assets.Scripts.NoiseNodes
 
             foreach (var node in nodeTree)
             { 
-                Console.WriteLine("Connected to cache? " + node.Node.ParentCacheNode != null);
+                PBGEngine.Log("Connected to cache? " + node.Node.ParentCacheNode != null);
                 var n = node.BuildExpression(connections, expressions);
                 if (n != null)
                 {
@@ -414,7 +414,7 @@ namespace PBG.Assets.Scripts.NoiseNodes
         public static void PopulateManagers(int count)
         {
 #if MYDEBUG
-            Console.WriteLine($"[Populating] : Manager to be copied has {manager.ActionMap.Count} actions");
+            PBGEngine.Log($"[Populating] : Manager to be copied has {manager.ActionMap.Count} actions");
 #endif
             ClearAllManagers();
             Managers.Clear();
@@ -674,11 +674,11 @@ namespace PBG.Assets.Scripts.NoiseNodes
             }
             catch (Exception ex)
             {
-                Console.WriteLine("---- Expression Debug ----");
-                Console.WriteLine($"Condition Type: {condition.Type}");
-                Console.WriteLine($"IfTrue Type:    {ifTrue.Type}");
-                Console.WriteLine($"IfFalse Type:   {ifFalse.Type}");
-                Console.WriteLine("------------------------------------");
+                PBGEngine.Log("---- Expression Debug ----");
+                PBGEngine.Log($"Condition Type: {condition.Type}");
+                PBGEngine.Log($"IfTrue Type:    {ifTrue.Type}");
+                PBGEngine.Log($"IfFalse Type:   {ifFalse.Type}");
+                PBGEngine.Log("------------------------------------");
 
                 throw;
             }

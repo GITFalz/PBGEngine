@@ -269,7 +269,7 @@ public unsafe static class GreedyMesher4
 
         Stopwatch sw = Stopwatch.StartNew();
         GetVector256BitMap4(blocks, vertexData, ref neighbours, workerId);
-        Console.WriteLine(sw.Elapsed.TotalMilliseconds);
+        PBGEngine.Log(sw.Elapsed.TotalMilliseconds);
 
         var meshData = VoxelChunkMesher.MeshDatas[workerId];
         
@@ -1741,7 +1741,7 @@ public unsafe static class GreedyMesher4
 
         //Stopwatch sw = Stopwatch.StartNew();
         VoxelChunkMesher.GetVector256BitMap4(blocks, ref neighbours, workerId);
-        //Console.WriteLine(sw.Elapsed.TotalMilliseconds);
+        //PBGEngine.Log(sw.Elapsed.TotalMilliseconds);
 
         var meshData = VoxelChunkMesher.MeshDatas[workerId];
         

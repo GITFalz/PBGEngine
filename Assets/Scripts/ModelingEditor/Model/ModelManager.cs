@@ -74,7 +74,7 @@ public static class ModelManager
         string fileName = name;
         if (fileName.Length == 0)
         {
-            Console.WriteLine("Please enter a valid model name.");
+            PBGEngine.Log("Please enter a valid model name.");
             return false;
         }
 
@@ -93,7 +93,7 @@ public static class ModelManager
         if (!model.LoadModel(name))
         {
             model = null;
-            Console.WriteLine("[Error] : Failed to load model " + name);
+            PBGEngine.Log("[Error] : Failed to load model " + name);
             return false;
         }
 

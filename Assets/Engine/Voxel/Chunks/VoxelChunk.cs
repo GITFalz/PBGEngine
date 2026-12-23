@@ -123,7 +123,7 @@ namespace PBG.Voxel
 
             if (_isDisposed)
             {
-                Console.WriteLine($"[WARNING] Double dispose attempted on chunk at {RelativePosition}");
+                PBGEngine.Log($"[WARNING] Double dispose attempted on chunk at {RelativePosition}");
                 return;
             }
             

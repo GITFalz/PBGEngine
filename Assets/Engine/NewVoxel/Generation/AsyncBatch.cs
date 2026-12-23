@@ -87,7 +87,7 @@ public class AsyncVoxelGenerationBatch : IDisposable
             //ChunkGenTimer.AddSample(GFX.GetTimestampMs());
             //ChunkReadTimer.AddSample(sw.Elapsed.TotalMilliseconds);
 
-            //Console.WriteLine("chunk gen ms: " + GFX.GetTimestampMs() + " read back took " + sw.Elapsed.TotalMilliseconds);
+            //PBGEngine.Log("chunk gen ms: " + GFX.GetTimestampMs() + " read back took " + sw.Elapsed.TotalMilliseconds);
             
             slot.ReadBack = true;
             return true;

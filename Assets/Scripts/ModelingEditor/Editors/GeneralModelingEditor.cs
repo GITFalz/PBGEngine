@@ -58,7 +58,7 @@ public class GeneralModelingEditor : ScriptingNode
 
     public void Start()
     {
-        Console.WriteLine("Animation Editor Start");
+        PBGEngine.Log("Animation Editor Start");
 
         ModelSettings.Camera = Scene.DefaultCamera;
 
@@ -117,7 +117,7 @@ public class GeneralModelingEditor : ScriptingNode
 
     public void Awake()
     {
-        Console.WriteLine("Awake ljhsgbfksbfvkusbvgfsvefs");
+        PBGEngine.Log("Awake ljhsgbfksbfvkusbvgfsvefs");
         ProjectionMatrix = Matrix4.CreatePerspective(
             Mathf.DegreesToRadians(Scene.DefaultCamera.FOV),
             (float)GameWindow.Width / (float)GameWindow.Height,

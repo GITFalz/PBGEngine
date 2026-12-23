@@ -95,7 +95,7 @@ public class LODChunk : LODBaseChunk
         _indexOffset = 0;
         HasBlocks = VertexCount > 0;
 
-        //Console.WriteLine("Vertices: " + VertexCount);
+        //PBGEngine.Log("Vertices: " + VertexCount);
 
         ChunkIndices = [];
         ChunkVertices = [];
@@ -177,7 +177,7 @@ public class LODChunk : LODBaseChunk
 
         if (_isDisposed)
         {
-            Console.WriteLine($"[WARNING] Double dispose attempted on chunk at {WorldPosition}");
+            PBGEngine.Log($"[WARNING] Double dispose attempted on chunk at {WorldPosition}");
             return;
         }
         
@@ -202,7 +202,7 @@ public class LODChunk : LODBaseChunk
         }
         catch (Exception ex)
         {
-            Console.WriteLine($"[WARNING] Error disposing chunk at {WorldPosition}: {ex.Message}");
+            PBGEngine.Log($"[WARNING] Error disposing chunk at {WorldPosition}: {ex.Message}");
         }
         */
     }
