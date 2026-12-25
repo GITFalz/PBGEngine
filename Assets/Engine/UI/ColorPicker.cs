@@ -177,7 +177,7 @@ public class ColorPicker : ScriptingNode
         byte Set(UIField field, int? c)  
         {
             if (c == null) return field.GetByte();
-            byte C = (byte)Mathf.Clampy(c.Value, 0, 255);
+            byte C = (byte)Mathf.Clamp(c.Value, 0, 255);
             field.UpdateText($"{c}");
             return C;
         }
@@ -192,13 +192,13 @@ public class ColorPicker : ScriptingNode
 
     public void SetBarColor(float x)
     {
-        x = Mathf.Clampy(x, 0, Picker.Width);
+        x = Mathf.Clamp(x, 0, Picker.Width);
 
         ColorBarSlider.BaseOffset.X = x - 4;
         ColorBarSlider.ApplyChanges(UIChange.Transform);
 
         float rX = x / Picker.Width;
-        float h = Mathf.Clampy(rX * 360, 0, 360);
+        float h = Mathf.Clamp(rX * 360, 0, 360);
 
         Vector3 color;
 
@@ -233,8 +233,8 @@ public class ColorPicker : ScriptingNode
     }
     public void SetSliderColor(float x, float y)
     {
-        x = Mathf.Clampy(x, 0, Picker.Height - 20);
-        y = Mathf.Clampy(y, 0, Picker.Height - 20);
+        x = Mathf.Clamp(x, 0, Picker.Height - 20);
+        y = Mathf.Clamp(y, 0, Picker.Height - 20);
 
         ColorPickSlider.BaseOffset = (x - 5, y - 5);
         ColorPickSlider.ApplyChanges(UIChange.Transform);

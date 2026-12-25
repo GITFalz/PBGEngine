@@ -345,7 +345,7 @@ public class StructureNodeManager : ScriptingNode
         if (delta == 0 || !Input.IsKeyDown(Key.ControlLeft))
             return;
 
-        float scale = Mathf.Clampy(NodeManager.NodeUIController.Scale + delta * NodeManager.NodeUIController.Scale * 0.1f, 0.2f, 10f);
+        float scale = Mathf.Clamp(NodeManager.NodeUIController.Scale + delta * NodeManager.NodeUIController.Scale * 0.1f, 0.2f, 10f);
         NodeManager.NodeUIController.SetScale(scale, (NodeWindowPosition.X, NodeWindowPosition.Y, 0));
     }
 

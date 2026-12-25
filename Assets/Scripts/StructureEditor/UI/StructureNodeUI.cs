@@ -53,7 +53,7 @@ public partial class StructureNodeUI(StructureNodeManager nodeManager) : UIScrip
         float value = field.GetFloat();
         float oldValue = value;
         value += increment * delta;
-        value = Mathf.Clampy(value, min, max);
+        value = Mathf.Clamp(value, min, max);
 
         if (value != oldValue)
         {

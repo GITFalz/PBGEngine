@@ -318,7 +318,7 @@ namespace PBG.NewVoxel
                     else
                         local = new Vector2(hitPos.X - blockPos.X, hitPos.Y - blockPos.Y);
 
-                    local = new Vector2(Mathf.Clampy(local.X, 0, 1), Mathf.Clampy(local.Y, 0, 1));
+                    local = new Vector2(Mathf.Clamp(local.X, 0, 1), Mathf.Clamp(local.Y, 0, 1));
 
                     const float centerSize = 0.6f;
                     float min = 0.5f - centerSize / 2f;

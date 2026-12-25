@@ -130,7 +130,7 @@ public class DrawingPanel
 
     public static void Zoom(float zoomFactor)
     {
-        SetScale(Mathf.Clampy(DrawingCanvasSize + zoomFactor, 0.01f, 100));
+        SetScale(Mathf.Clamp(DrawingCanvasSize + zoomFactor, 0.01f, 100));
     }
 
     public static void SetScale(float scale)
@@ -270,7 +270,7 @@ public class DrawingPanel
                 }
 
                 Vector2i pixelPos = GetPixelPosition();
-                _startSelection = Mathf.Clampy(pixelPos, (0, 0), (Width-1, Height-1));
+                _startSelection = Mathf.Clamp(pixelPos, (0, 0), (Width-1, Height-1));
                 _selectionOrigin = _startSelection;
             }
 
@@ -280,7 +280,7 @@ public class DrawingPanel
                     return;
 
                 Vector2i pixelPos = GetPixelPosition();
-                _endSelection = Mathf.Clampy(pixelPos, (0, 0), (Width-1, Height-1));
+                _endSelection = Mathf.Clamp(pixelPos, (0, 0), (Width-1, Height-1));
             }   
 
             if (Input.IsKeyDown(Key.ControlLeft) && Input.IsKeyPressed(Key.C))

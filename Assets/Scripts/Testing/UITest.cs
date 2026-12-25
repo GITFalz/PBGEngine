@@ -81,59 +81,6 @@ public class UITest : ScriptingNode
     public LineDraw LineDraw = new();
     public PointDraw PointDraw = new();
 
-
-    public static Shader Shader;
-    public static Descriptor Descriptor;
-    public static int Model;
-    public static int Projection;
-    public static int Size;
-    public static int Uv;
-
-
-    public Vector4 Uvs = Vector4.Zero;
-
-
-    public static void Init()
-    {
-        ShaderInfo info = new()
-        {
-            VertexShaderFile = "msdf".P() / "msdf_test.vert",
-            FragmentShaderFile = "msdf".P() / "msdf_test.frag"
-        };
-
-        info.ColorBlendAttachment.ColorWriteMask = ColorComponentFlags.RBit | ColorComponentFlags.GBit | ColorComponentFlags.BBit | ColorComponentFlags.ABit;
-        info.ColorBlendAttachment.BlendEnable = true;
-        info.ColorBlendAttachment.SrcColorBlendFactor = BlendFactor.SrcAlpha;
-        info.ColorBlendAttachment.DstColorBlendFactor = BlendFactor.OneMinusSrcAlpha;
-        info.ColorBlendAttachment.ColorBlendOp = BlendOp.Add;
-        info.ColorBlendAttachment.SrcAlphaBlendFactor = BlendFactor.One;
-        info.ColorBlendAttachment.DstAlphaBlendFactor = BlendFactor.OneMinusSrcAlpha;
-        info.ColorBlendAttachment.AlphaBlendOp = BlendOp.Add;
-
-        info.Rasterizer.CullMode = CullModeFlags.BackBit;
-
-        Shader = new(info);
-
-        Shader.Compile();
-
-        Model = Shader.GetLocation("ubo.model");
-        Projection = Shader.GetLocation("ubo.projection");
-        Size = Shader.GetLocation("ubo.size");
-        Uv = Shader.GetLocation("ubo.uv");
-
-        Descriptor = Shader.GetDescriptorSet();
-
-
-    }
-
-
-    [Expose]
-    public void RecompileShader()
-    {
-        GFX.DeviceWaitIdle();
-        Shader.RenewDescriptors();
-    }
-
     
     void Start()
     {
@@ -150,11 +97,9 @@ public class UITest : ScriptingNode
         ];
         */ 
 
-        var background = new UICol().Wpc(100).Hpc(100).Color(Window)[
-            new UICol().Top(5).MiddleCenter().Padding(5).FitChildren().Gap(10).Color(Panel).Corner(10)[
-                new UIText("PBG EDITOR")
-                //new UIImg().Wpx(50).Hpx(30).Left(5).Middle().Corner(5).Color(Raised)
-            ]/*,
+        var background = new TestUI().GetUI();
+            
+            /*,
             new UICol().MiddleCenter().FitChildren().Padding(5).Color(Panel).Corner(10).Out(out var textCollection).SetOnHold(col =>
             {
                 if (!Input.MouseMoved)
@@ -166,20 +111,15 @@ public class UITest : ScriptingNode
                 col.UpdatePosition();
                 col.AbortInteractions();
             })*/
-        ];
-
-        if (UIController.DefaultFont.CMap.TryGetValue('A', out var index))
-        {
-            var glyphData = UIController.DefaultFont.GlyphDatas[index];
-            Uvs = new(glyphData.UvMinX, glyphData.UvMaxX, glyphData.UvMinY, glyphData.UvMaxY);
-        }
 
         //LineDraw.Generate();
         //PointDraw.Generate();
 
-        //Controller.Add(background);
+        Controller.Add(background);
 
-        Descriptor.BindTexture(UIController.GlyphTexture, 1);
+        //DescriptorA.BindTexture(UIController.GlyphTexture, 1);
+        //DescriptorB.BindTexture(UIController.GlyphTexture, 1);
+        //DescriptorC.BindTexture(UIController.GlyphTexture, 1);
     }
 
     void Update()
@@ -197,7 +137,7 @@ public class UITest : ScriptingNode
 
         if (Input.ScrollDelta.Y != 0)
         {
-            float scale = Mathf.Clampy(LineDraw.Scale + Input.ScrollDelta.Y * LineDraw.Scale * 0.1f, 0.2f, 10f);
+            float scale = Mathf.Clamp(LineDraw.Scale + Input.ScrollDelta.Y * LineDraw.Scale * 0.1f, 0.2f, 10f);
             LineDraw.Scale = scale;
             PointDraw.Scale = scale;
         }
@@ -205,18 +145,7 @@ public class UITest : ScriptingNode
 
     void Render()
     {
-        Matrix4 model = Matrix4.Identity;
-        Matrix4 projection = Matrix4.CreateOrthographicOffCenter(0, GameWindow.Width, 0, GameWindow.Height, -2, 2);
-
-        Shader.Bind();
-        Descriptor.Bind();
-
-        Descriptor.UniformMatrix4(Model, model);
-        Descriptor.UniformMatrix4(Projection, projection);
-        Descriptor.Uniform2(Size, new Vector2(330, 550));
-        Descriptor.Uniform4(Uv, Uvs);
-
-        GFX.Draw(6, 1, 0, 0);
+        
     }
     
     [Expose]

@@ -38,7 +38,7 @@ public static class TreeGenerator
         Vector3i lineEnd = Mathf.Max(start, end);
 
         float factorStart = (float)currentTrunk / (float)info.Count;
-        float factorEnd = Mathf.Clampy((float)(currentTrunk + 1f) / (float)info.Count, 0, 1);
+        float factorEnd = Mathf.Clamp((float)(currentTrunk + 1f) / (float)info.Count, 0, 1);
 
         EaseEffect Ease = EaseEffect.GetEaseEffect(PBG.Rendering.EasingType.EaseOut);
 
@@ -144,7 +144,7 @@ public static class TreeGenerator
                 float positionT = Hash.HashFloat(end.X * 12.34f + end.Y * 56.78f + end.Z * 90.12f, seed + 88888);
                 positionT = Mathf.Lerp(info.LeafClusterPositionMin, info.LeafClusterPositionMax, positionT);
                 Vector3i position = Mathf.RoundToInt(Mathf.Lerp(new Vector3(branchStart), new Vector3(branchEnd), positionT));
-                int leafType = Mathf.Clampy(info.LeafClusterType, 0, _leafClusterTypes.Length - 1);
+                int leafType = Mathf.Clamp(info.LeafClusterType, 0, _leafClusterTypes.Length - 1);
                 if (!_leafClusterTypes[leafType](info, branchDirection, position, setBlock))
                     return false;
                 }
@@ -157,7 +157,7 @@ public static class TreeGenerator
             positionT = Mathf.Lerp(info.LeafClusterPositionMin, info.LeafClusterPositionMax, positionT);
             Vector3i position = Mathf.RoundToInt(Mathf.Lerp(new Vector3(start), new Vector3(end), positionT));
             Vector3 direction = new Vector3(end - start);
-            int leafType = Mathf.Clampy(info.LeafClusterType, 0, _leafClusterTypes.Length - 1);
+            int leafType = Mathf.Clamp(info.LeafClusterType, 0, _leafClusterTypes.Length - 1);
             if (!_leafClusterTypes[leafType](info, direction, position, setBlock))
                 return false;
         }

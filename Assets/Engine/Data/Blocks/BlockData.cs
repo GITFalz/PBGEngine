@@ -177,7 +177,13 @@ namespace PBG.NewVoxel
                 fullTextureData.Add(texture);
             }
 
-            BlockTextureArray = new(fullTextureData, new("", maxWidth, maxHeight) { SamplerMode = SamplerAddressMode.Repeat, MagFilter = Filter.Nearest, MinFilter = Filter.Linear, UseMipMaps = true });
+            BlockTextureArray = new(fullTextureData, new("", maxWidth, maxHeight) { 
+                Format = Format.R8G8B8A8Srgb,
+                SamplerMode = SamplerAddressMode.Repeat, 
+                MagFilter = Filter.Nearest, 
+                MinFilter = Filter.Linear, 
+                UseMipMaps = true 
+            });
         }
 
         public static void LoadModels()

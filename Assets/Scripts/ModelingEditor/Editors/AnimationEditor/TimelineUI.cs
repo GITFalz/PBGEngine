@@ -46,7 +46,7 @@ public class TimelineUI(
         new UICol(w_[30], h_[20], blank_sharp_g_[BASE_BORDER], bottom_[10], top_center)[
             new UICol(w_[26], h_[16], blank_sharp_g_[BASE_BACKGROUND], middle_center)
             .OnHold(ScaleTimeline)
-            .OnClick(_ => Element.Height.Value = Mathf.Clampy(Element.Height.Value, 100, GameWindow.Height - 50))[
+            .OnClick(_ => Element.Height.Value = Mathf.Clamp(Element.Height.Value, 100, GameWindow.Height - 50))[
                 new UIText("=", mc_[1], fs_[1], middle_center)
             ]
         ],
@@ -128,7 +128,7 @@ public class TimelineUI(
                                 {
                                     // Zoom
                                     TimelineZoom -= scrollDelta * 0.02f * TimelineZoom;
-                                    TimelineZoom = Mathf.Clampy(TimelineZoom, 0.2f, 2f);
+                                    TimelineZoom = Mathf.Clamp(TimelineZoom, 0.2f, 2f);
 
                                     foreach (var b in KeyframeCollection.ChildElements)
                                     {
@@ -320,12 +320,12 @@ public class TimelineUI(
         float scroll = c.Dataset.Float("scroll");
         float pos = scroll + xDelta;
         c.Dataset["scroll"] = pos;
-        float clampedPos = Mathf.Clampy(pos, -halfWidth, halfWidth);
+        float clampedPos = Mathf.Clamp(pos, -halfWidth, halfWidth);
         float factor = clampedPos / halfWidth;
         if (xDelta == 0)
             return factor;
 
-        c.BaseOffset.X = Mathf.Clampy(pos, -halfWidth, halfWidth);
+        c.BaseOffset.X = Mathf.Clamp(pos, -halfWidth, halfWidth);
         c.ApplyChanges(UIChange.Transform);
         return factor;
     }

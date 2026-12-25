@@ -672,7 +672,7 @@ public partial class StructureEditor : BaseStructureEditor
         float value = field.GetFloat();
         float oldValue = value;
         value += change;
-        value = Mathf.Clampy(value, min, max);
+        value = Mathf.Clamp(value, min, max);
         if (value != oldValue)
         {
             field.UpdateText(value.ToString());

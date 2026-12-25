@@ -330,7 +330,7 @@ public class TextureEditor : BaseEditor
                 if (delta != 0)
                 {
                     DrawingPanel.BrushSize += delta * 0.05f * (1 + DrawingPanel.BrushSize);
-                    DrawingPanel.BrushSize = Mathf.Clampy(DrawingPanel.BrushSize, 0.01f, 100);
+                    DrawingPanel.BrushSize = Mathf.Clamp(DrawingPanel.BrushSize, 0.01f, 100);
                 }
             }
             else if (Input.IsKeyDown(Key.F)) // Falloff
@@ -338,7 +338,7 @@ public class TextureEditor : BaseEditor
                 if (delta != 0)
                 {
                     DrawingPanel.Falloff += delta * 0.1f * (1 + DrawingPanel.Falloff);
-                    DrawingPanel.Falloff = Mathf.Clampy(DrawingPanel.Falloff, 0, 5);
+                    DrawingPanel.Falloff = Mathf.Clamp(DrawingPanel.Falloff, 0, 5);
                 }
                 DrawingPanel.RenderSet = 1;
             }
@@ -347,7 +347,7 @@ public class TextureEditor : BaseEditor
                 if (delta != 0)
                 {
                     DrawingPanel.BrushStrength += delta * 0.1f * (1 + DrawingPanel.BrushStrength);
-                    DrawingPanel.BrushStrength = Mathf.Clampy(DrawingPanel.BrushStrength, 0, 1);
+                    DrawingPanel.BrushStrength = Mathf.Clamp(DrawingPanel.BrushStrength, 0, 1);
                 }
                 DrawingPanel.RenderSet = 2;
             }

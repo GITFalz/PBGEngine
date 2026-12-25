@@ -462,7 +462,7 @@ public class GeneralEditorUI : UIScript
                             var left = img.Dataset.Float("left");
                             left += mouseDelta;
                             img.Dataset["left"] = left;
-                            left = Mathf.Clampy(left, 50, center.Size.X - 50);
+                            left = Mathf.Clamp(left, 50, center.Size.X - 50);
                             var percent = left / center.Size.X;
                             slider.Width.Value = percent;
                             center.ApplyChanges(UIChange.Scale);
@@ -793,7 +793,7 @@ public class GeneralEditorUI : UIScript
             var mouseDelta = Input.GetMouseDelta();
             if (mouseDelta.X == 0) return;
             var value = field.GetFloat() + mouseDelta.X * 0.001f;
-            value = Mathf.Clampy(value, 0, 1);
+            value = Mathf.Clamp(value, 0, 1);
             ModelSettings.MeshAlpha = value;
             field.UpdateText(value.ToString());
         }

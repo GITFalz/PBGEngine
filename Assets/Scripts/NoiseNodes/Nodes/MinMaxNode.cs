@@ -53,7 +53,7 @@ namespace PBG.Assets.Scripts.NoiseNodes.Nodes
 
             var resultVar = OperationType switch
             {
-                0 => Call(Math, "Clampy", [F, F, F], valueExpr, minExpr, maxExpr),
+                0 => Call(Math, "Clamp", [F, F, F], valueExpr, minExpr, maxExpr),
                 1 => IfElse(OrElse(Less(valueExpr, minExpr), Greater(valueExpr, maxExpr)), Const(0f), valueExpr),
                 2 => Call(Math, "Lerp", [F, F, F], minExpr, maxExpr, valueExpr),
                 3 => 
@@ -67,7 +67,7 @@ namespace PBG.Assets.Scripts.NoiseNodes.Nodes
                     Const(0f), 
                     Sub(Const(1f), Div(Call(Math, "Abs", [F], Sub(valueExpr, Div(Add(minExpr, maxExpr), Const(2f)))), Div(Sub(maxExpr, minExpr), Const(2f))))
                 ),
-                _ => Call(Math, "Clampy", [F, F, F], valueExpr, minExpr, maxExpr)
+                _ => Call(Math, "Clamp", [F, F, F], valueExpr, minExpr, maxExpr)
             };
 
             return Assign(Output.GetVariable(), resultVar);

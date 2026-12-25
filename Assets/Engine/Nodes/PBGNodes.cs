@@ -81,7 +81,7 @@ public class PBGNodes : ScriptingNode
         if (delta == 0 || !Input.IsKeyDown(Key.ControlLeft))
             return;
 
-        float scale = Mathf.Clampy(_nodeUI.Scale + delta * _nodeUI.Scale * 0.1f, 0.2f, 10f);
+        float scale = Mathf.Clamp(_nodeUI.Scale + delta * _nodeUI.Scale * 0.1f, 0.2f, 10f);
         _nodeUI.SetScale(scale, (0, 0, 0));
     }
 

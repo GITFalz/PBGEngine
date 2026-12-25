@@ -55,7 +55,7 @@ public class PlayerWalkingState(PlayerGameState gameState, PlayerController play
             Vector2 input = Vector2.Normalize(_input);
             Vector3 right = Player.Scene.DefaultCamera.RightYto0() * -input.X;
             Vector3 front = Player.Scene.DefaultCamera.FrontYto0() * input.Y;
-            Player.PhysicsBody.AddForce((right + front) * (float)GameTime.FixedDeltaTime * 3000f, 40f * Mathf.Clampy(Mathf.Abs(input.Y) + Mathf.Abs(input.X * 0.6f), 0, 1));
+            Player.PhysicsBody.AddForce((right + front) * (float)GameTime.FixedDeltaTime * 3000f, 40f * Mathf.Clamp(Mathf.Abs(input.Y) + Mathf.Abs(input.X * 0.6f), 0, 1));
         }   
     }
     

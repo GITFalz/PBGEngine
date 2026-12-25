@@ -145,7 +145,7 @@ public unsafe static class ChunkGeneration
         float mountainAmount = ridged * continent;
         float h = SeaLevel + mountainAmount * (MaxPeak - SeaLevel) + detail;
  
-        return Mathf.Clampy(h, 1f, WorldHeight - 1f);
+        return Mathf.Clamp(h, 1f, WorldHeight - 1f);
     }
 
     static readonly V256f _v3 = V256F.New(0.0025f);
