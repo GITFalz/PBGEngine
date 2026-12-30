@@ -106,6 +106,7 @@ public unsafe class Mesh : ScriptingNode, IDisposable
 
     public void Render()
     {   
+        return;
         _shader.Bind();
         _descriptor.Bind();
 

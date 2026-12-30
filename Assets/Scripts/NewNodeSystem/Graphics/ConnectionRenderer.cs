@@ -97,6 +97,7 @@ public class ConnectionRenderer
 
     public void RenderLines(UIController uIController)
     {
+        return;
         if (_vertexCount == 0)
             return;
             

@@ -88,6 +88,7 @@ public class SkyboxMesh
 
     public void Render()
     {
+        return;
         VBOBase.Bind(_buffers, _offsets);
         _ibo.Bind();
 

@@ -481,6 +481,7 @@ public class GPUChunkDataPool : IDisposable
 
     public void RenderPrePass(IVoxelRenderer renderer, int passIndex = 0)
     {
+        return;
         if (_chunkCounts[GFX.CurrentFrame][passIndex] == 0)
             return;
 

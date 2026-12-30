@@ -102,8 +102,11 @@ public static partial class EditorHelper
                 json.Serialize("type", p.PropertyType.FullName);
 
                 bool isStatic = p.GetGetMethod()?.IsStatic == true;
-                object? value = instance != null ? p.GetValue(instance) : (isStatic ? p.GetValue(null) : null);
-                SerializeValue(json, value, p.PropertyType);
+                if (p.CanRead)
+                {
+                    object? value = instance != null ? p.GetValue(instance) : (isStatic ? p.GetValue(null) : null);
+                    SerializeValue(json, value, p.PropertyType);
+                }
             }
             catch
             {

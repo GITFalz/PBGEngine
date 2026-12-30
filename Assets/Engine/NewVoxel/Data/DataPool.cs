@@ -717,14 +717,7 @@ public unsafe class GPUChunkData : IDisposable
             DstAccessMask = AccessFlags.IndirectCommandReadBit
         };
 
-        GFX.Vk.CmdPipelineBarrier(
-            cmd,
-            PipelineStageFlags.ComputeShaderBit,
-            PipelineStageFlags.DrawIndirectBit,
-            0,
-            1, &barrier,
-            0, null,
-            0, null);
+        GFX.CmdPipelineBarrier(cmd, barrier, PipelineStageFlags.ComputeShaderBit, PipelineStageFlags.DrawIndirectBit);
     }
 
     public void UpdateBuffers(int passIndex = 0)
@@ -743,6 +736,7 @@ public unsafe class GPUChunkData : IDisposable
 
     public void RenderPrePass(VoxelRenderer renderer, int passIndex = 0)
     {
+        return;
         if (_chunkCounts[GFX.CurrentFrame][passIndex] == 0)
             return;
 

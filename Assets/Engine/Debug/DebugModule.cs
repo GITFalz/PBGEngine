@@ -166,6 +166,7 @@ public class DebugModule : IDisposable
 
     public void Render(Camera camera, Vector3 position)
     {
+        return;
         GridShader.Bind();
         GridDescriptor.Bind();
 

@@ -76,6 +76,7 @@ public class BoundingBoxRenderer : ScriptingNode
 
     void Render()
     {
+        return;
         if (ElementCount == 0)
             return;
             

@@ -332,6 +332,7 @@ layout(location = 0) out vec4 FragColor;
 
     public static void Render(Matrix4 DisplayProjectionMatrix, Vector2 DisplayPosition, Vector2 DisplaySize, float NoiseSize, Vector2 Offset, Vector4 color)
     {
+        return;
         Matrix4 model = Matrix4.CreateTranslation((DisplayPosition.X, DisplayPosition.Y, UIController.CumulativeDepth));
 
         DisplayShader.Bind();

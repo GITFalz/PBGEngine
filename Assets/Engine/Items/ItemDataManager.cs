@@ -52,7 +52,7 @@ public static class ItemDataManager
                 imageCount++;
         }
 
-        Image = new(imageCount, new() { Width = 128, Height = 128, UseMipMaps = false, Format = Format.R32G32B32A32Sfloat });
+        Image = new(imageCount, new() { Width = 128, Height = 128, UseMipMaps = false, Format = Format.R8G8B8A8Unorm });
 
         UIData.ItemTexture = ItemDataManager.Image;
     }

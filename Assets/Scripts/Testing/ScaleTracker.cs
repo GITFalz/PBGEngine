@@ -40,8 +40,7 @@ public partial class TestUI
 
             var clamp = Mathf.Clamp(_track, min, max);
             _ = _axis == Axis.Width ? _scale?.Wpx(clamp) : _scale?.Hpx(clamp);
-            _parent?.UpdateScale();
-            _parent?.UpdatePosition();
+            _parent?.Update();
         }
     }
 }

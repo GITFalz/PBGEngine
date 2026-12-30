@@ -39,6 +39,7 @@ public static class ChunkDebugger
 
     public static void Render(Camera camera)
     {
+        return;
         ChunkShader.Bind();
         descriptor.Bind();
         descriptor.UniformMatrix4(_projectionLocation, camera.ProjectionMatrix);

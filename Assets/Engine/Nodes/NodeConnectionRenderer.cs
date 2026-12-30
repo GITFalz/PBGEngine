@@ -172,6 +172,7 @@ public class NodeConnectionRenderer
 
     public void Render(UIController uIController)
     {
+        return;
         var viewport = GFX.GetViewport();
 
         UIController.BindFramebuffer();

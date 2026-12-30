@@ -22,6 +22,7 @@ public class BlockItemData : ItemData
     public override void GenerateIcon() => GenerateIcon(GFX.CommandBuffer);
     public void GenerateIcon(CommandBuffer commandBuffer)
     {
+        return;
         List<BlockVertexData> vertices = [];
         List<uint> indices = [];
         Block.GenerateFullBlock(new IconVoxelHandler(vertices, indices), (-0.5f, -0.5f, -0.5f));

@@ -517,6 +517,7 @@ public class StructureNodeManager : ScriptingNode
         }
         else if (Parent.Editor == EditorType.Noise)
         {
+            return;
             GFX.Viewport(InternalNodeWindowPosition.X + 240, InternalNodeWindowPosition.Y, NodePanelWidth, NodePanelHeight);
 
             NoiseGridShader.Bind();
